@@ -4,58 +4,309 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Media Pembelajaran - Edukreasiku</title>
+    <!-- Menggunakan Font Plus Jakarta Sans dari Google Fonts agar terlihat lebih modern -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            max-width: 700px;
-            margin: 40px auto;
-            padding: 20px;
+        :root {
+            --primary: #0f62fe;
+            --primary-light: #edf5ff;
+            --secondary: #007d79;
+            --secondary-light: #e6f4f1;
+            --accent: #6929c4;
+            --accent-light: #f6f2ff;
+            --bg-body: #f4f7fa;
+            --text-main: #161616;
+            --text-muted: #525252;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
         }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 30px;
-        }
-        .menu-list {
-            list-style: none;
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
             padding: 0;
         }
-        .menu-list li {
-            margin-bottom: 15px;
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
         }
-        .menu-list a {
-            display: block;
-            padding: 15px 20px;
-            background-color: #ffffff;
-            color: #0366d6;
-            text-decoration: none;
-            border-radius: 8px;
-            border: 1px solid #e1e4e8;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .menu-list a:hover {
-            background-color: #0366d6;
+
+        /* Header Banner */
+        header {
+            background: linear-gradient(135deg, #002d9c 0%, #0f62fe 100%);
             color: #ffffff;
-            transform: translateY(-2px);
+            padding: 48px 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 12px rgba(15, 98, 254, 0.15);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 960px;
+            margin: 0 auto 60px auto;
+            padding: 0 20px;
+        }
+
+        /* Judul Kategori */
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-title span.dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Grid 2 Kolom */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Desain Kartu */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary);
+        }
+
+        /* Kotak Ikon */
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-box svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Variasi Warna Kategori */
+        .theme-blue .icon-box { background-color: var(--primary-light); color: var(--primary); }
+        .theme-blue .badge { background-color: var(--primary-light); color: var(--primary); }
+        
+        .theme-teal .icon-box { background-color: var(--secondary-light); color: var(--secondary); }
+        .theme-teal .badge { background-color: var(--secondary-light); color: var(--secondary); }
+        .theme-teal:hover { border-color: var(--secondary); }
+
+        .theme-purple .icon-box { background-color: var(--accent-light); color: var(--accent); }
+        .theme-purple .badge { background-color: var(--accent-light); color: var(--accent); }
+        .theme-purple:hover { border-color: var(--accent); }
+
+        /* Konten Teks Kartu */
+        .card-content {
+            flex: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsif untuk Layar HP */
+        @media (max-width: 768px) {
+            .grid-cards {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <h1>Daftar Media Interaktif & Materi</h1>
+    <header>
+        <h1>Portal Media Pembelajaran</h1>
+        <p>Edukreasiku &mdash; Kumpulan modul interaktif, materi ajar, dan evaluasi pembelajaran digital.</p>
+    </header>
 
-    <ul class="menu-list">
-        <li><a href="Media_Interaktif_Pertemuan1_OTK_Sarpras.html">Regulasi & Standar Sarpras Kantor - Pertemuan 1 (OTK Sarpras)</a></li>
-        <li><a href="Media_Interaktif_Pertemuan2_OTK_Sarpras.html">Regulasi & Standar Sarpras Kantor - Pertemuan 2 (OTK Sarpras)</a></li>
-        <li><a href="Media_Interaktif_Pertemuan3_OTK_Sarpras.html">Regulasi & Standar Sarpras Kantor - Pertemuan 3 (OTK Sarpras)</a></li>
-        <li><a href="Media_Interaktif_Pertemuan4_OTK_Sarpras.html">Regulasi & Standar Sarpras Kantor - Pertemuan 4 (OTK Sarpras)</a></li>
-        <li><a href="administrasi-keuangan-ximplb.html">Administrasi Keuangan - XI MPLB</a></li>
-        <li><a href="tka_dashboard.html">TKA Dashboard</a></li>
-    </ul>
+    <main class="container">
+
+        <!-- KATEGORI 1: OTK SARPRAS -->
+        <section class="category-section">
+            <h2 class="category-title">
+                <span class="dot" style="background-color: var(--primary);"></span>
+                OTK Sarana dan Prasarana
+            </h2>
+            <div class="grid-cards">
+                
+                <a href="Media_Interaktif_Pertemuan1_OTK_Sarpras.html" class="card theme-blue">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Pertemuan 1</span>
+                        <h3 class="card-title">Regulasi & Standar Sarpras Kantor</h3>
+                        <p class="card-subtitle">Media Interaktif &bull; Klik untuk membuka materi</p>
+                    </div>
+                </a>
+
+                <a href="Media_Interaktif_Pertemuan2_OTK_Sarpras.html" class="card theme-blue">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Pertemuan 2</span>
+                        <h3 class="card-title">Regulasi & Standar Sarpras Kantor</h3>
+                        <p class="card-subtitle">Media Interaktif &bull; Klik untuk membuka materi</p>
+                    </div>
+                </a>
+
+                <a href="Media_Interaktif_Pertemuan3_OTK_Sarpras.html" class="card theme-blue">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Pertemuan 3</span>
+                        <h3 class="card-title">Regulasi & Standar Sarpras Kantor</h3>
+                        <p class="card-subtitle">Media Interaktif &bull; Klik untuk membuka materi</p>
+                    </div>
+                </a>
+
+                <a href="Media_Interaktif_Pertemuan4_OTK_Sarpras.html" class="card theme-blue">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Pertemuan 4</span>
+                        <h3 class="card-title">Regulasi & Standar Sarpras Kantor</h3>
+                        <p class="card-subtitle">Media Interaktif &bull; Klik untuk membuka materi</p>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- KATEGORI 2: ADMINISTRASI KEUANGAN -->
+        <section class="category-section">
+            <h2 class="category-title">
+                <span class="dot" style="background-color: var(--secondary);"></span>
+                Administrasi Keuangan
+            </h2>
+            <div class="grid-cards">
+                
+                <a href="administrasi-keuangan-ximplb.html" class="card theme-teal">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Kelas XI MPLB</span>
+                        <h3 class="card-title">Administrasi Keuangan</h3>
+                        <p class="card-subtitle">Modul Pembelajaran &bull; Klik untuk membuka materi</p>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- KATEGORI 3: DASHBOARD & EVALUASI -->
+        <section class="category-section">
+            <h2 class="category-title">
+                <span class="dot" style="background-color: var(--accent);"></span>
+                Dashboard & Evaluasi
+            </h2>
+            <div class="grid-cards">
+                
+                <a href="tka_dashboard.html" class="card theme-purple">
+                    <div class="icon-box">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">Dashboard</span>
+                        <h3 class="card-title">TKA Dashboard</h3>
+                        <p class="card-subtitle">Panel Monitoring &bull; Klik untuk membuka</p>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        &copy; 2026 Edukreasiku &bull; Portal Media Pembelajaran Digital
+    </footer>
 
 </body>
 </html>
