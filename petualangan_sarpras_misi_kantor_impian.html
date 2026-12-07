@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Sarpras: Misi Kantor Impian - Edukreasiku</title>
+    <!-- Font Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara petualangan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #0d9488;
+            --secondary-light: #f0fdfa;
+            --accent: #f59e0b;
+            --accent-light: #fffbeb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* HUD Header */
+        .rpg-hud {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+            z-index: 40;
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-logo {
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-tag {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badges-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .badge-slot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1.5px dashed rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            opacity: 0.45;
+            transition: all 0.3s ease;
+        }
+
+        .badge-slot.unlocked {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            opacity: 1;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Screen Container */
+        .main-container {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen Card */
+        .setup-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            max-width: 680px;
+            margin: 12px auto;
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .setup-banner-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 14px auto;
+            background: linear-gradient(135deg, #dbeafe, #ccfbf1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.3rem;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.15);
+        }
+
+        .setup-header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .setup-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .form-block {
+            margin-bottom: 20px;
+        }
+
+        .form-block label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 600;
+            transition: border-color 0.2s;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 6px;
+            display: none;
+        }
+
+        /* Avatar Picker */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .avatar-option {
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+
+        .avatar-option:hover {
+            border-color: var(--primary);
+        }
+
+        .avatar-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+        }
+
+        .avatar-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            flex-shrink: 0;
+        }
+
+        .avatar-info h4 {
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .avatar-info span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Mission Briefing Box */
+        .quest-brief {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .quest-brief strong {
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .quest-brief ul {
+            padding-left: 18px;
+            line-height: 1.55;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* World Map Canvas Wrapper */
+        .world-wrapper {
+            background: #1e293b;
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+            position: relative;
+        }
+
+        .quest-tracker-bar {
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.86rem;
+        }
+
+        .quest-objective {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #f59e0b;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        .canvas-container {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            max-height: 540px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: #cbd5e1;
+            cursor: pointer;
+        }
+
+        canvas#officeCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Floating Interact Prompt */
+        .interact-banner {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 99px;
+            border: 2px solid #f59e0b;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            z-index: 20;
+            white-space: nowrap;
+        }
+
+        .interact-banner.visible {
+            display: flex;
+            animation: bounceSmall 1s infinite alternate;
+        }
+
+        @keyframes bounceSmall {
+            from { transform: translate(-50%, 0); }
+            to { transform: translate(-50%, -4px); }
+        }
+
+        /* Touch Controls & Quick Teleport Bar */
+        .controls-panel {
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #e2e8f0;
+        }
+
+        .dpad-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dpad-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #334155;
+            color: #fff;
+            border: 1px solid #475569;
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            active: scale(0.94);
+        }
+
+        .dpad-btn:active {
+            background: var(--primary);
+        }
+
+        .action-btn-mobile {
+            padding: 0 18px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.88rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .zone-shortcuts {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .zone-chip {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .zone-chip:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .zone-chip.done {
+            background: #065f46;
+            border-color: #10b981;
+            color: #d1fae5;
+        }
+
+        /* RPG Dialog / Battle Modal */
+        .dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .rpg-dialog-box {
+            background: #ffffff;
+            border-radius: 20px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            border: 2px solid #cbd5e1;
+        }
+
+        .npc-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #fff;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .npc-profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .npc-avatar-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .npc-meta h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fde047;
+        }
+
+        .npc-meta span {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        .q-step-pill {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .dialog-body {
+            padding: 24px;
+        }
+
+        .speech-bubble {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 16px 18px;
+            border-radius: 0 14px 14px 0;
+            margin-bottom: 18px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            line-height: 1.55;
+            color: var(--text-main);
+        }
+
+        .choices-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+        }
+
+        .choice-key {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+        }
+
+        .choice-btn.correct {
+            border-color: var(--success);
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .choice-btn.correct .choice-key {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .choice-btn.wrong {
+            border-color: var(--danger);
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .choice-btn.wrong .choice-key {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .dialog-feedback {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .dialog-feedback.show {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .dialog-feedback.ok {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .dialog-feedback.bad {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .fb-heading {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .fb-text {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        /* Victory & Certificate Screen */
+        .cert-wrapper {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            max-width: 760px;
+            margin: 12px auto;
+        }
+
+        .cert-frame {
+            border: 4px double #2563eb;
+            border-radius: 16px;
+            padding: 28px 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .cert-tag {
+            display: inline-block;
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 5px 14px;
+            border-radius: 99px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .cert-student {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin: 8px 0;
+            border-bottom: 2px dashed #93c5fd;
+            display: inline-block;
+            padding: 0 24px 4px 24px;
+        }
+
+        .cert-title-badge {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0d9488;
+            margin-top: 6px;
+        }
+
+        .earned-badges-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .earned-badge-card {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .sum-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .sum-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .sum-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .competency-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 22px;
+        }
+
+        .competency-panel h4 {
+            font-size: 0.92rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .competency-list {
+            padding-left: 18px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-row .btn {
+            flex: 1;
+            min-width: 170px;
+        }
+
+        /* Print styles for certificate */
+        @media print {
+            .rpg-hud, .action-row {
+                display: none !important;
+            }
+            .cert-wrapper {
+                box-shadow: none;
+                border: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .avatar-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+            .setup-card, .cert-wrapper {
+                padding: 20px;
+            }
+            .controls-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .dpad-controls {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- RPG HUD Top Bar -->
+    <header class="rpg-hud">
+        <div class="hud-left">
+            <div class="game-logo">🗺️ Petualangan Sarpras</div>
+            <span class="player-tag" id="hudPlayerTag" style="display:none;">Petualang</span>
+        </div>
+        <div class="hud-right" id="hudStatsBar" style="display:none;">
+            <div class="stat-pill" title="Energi / Nyawa">
+                <span id="hudHearts">❤️❤️❤️</span>
+            </div>
+            <div class="stat-pill" title="Poin Pengalaman (XP)">
+                <span>✨ <span id="hudXP">0</span> XP</span>
+            </div>
+            <div class="badges-bar" title="Lencana Keahlian Terkumpul (4 Zona)">
+                <div class="badge-slot" id="badgeSlot0" title="Lencana Logistik & Inventaris">📦</div>
+                <div class="badge-slot" id="badgeSlot1" title="Lencana Regulasi Pengadaan">📑</div>
+                <div class="badge-slot" id="badgeSlot2" title="Lencana Ergonomi & K3">🦺</div>
+                <div class="badge-slot" id="badgeSlot3" title="Lencana Manajemen Arsip">🗄️</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- SCREEN 1: CHARACTER CREATION & BRIEFING -->
+        <section id="screenSetup" class="screen active">
+            <div class="setup-card">
+                <div class="setup-header">
+                    <div class="setup-banner-icon">🏢</div>
+                    <h1>Petualangan Sarpras: Misi Kantor Impian</h1>
+                    <p>Jelajahi 4 divisi perkantoran modern, selesaikan misi dari setiap kepala bagian, dan kumpulkan 4 Lencana Keahlian Sarpras!</p>
+                </div>
+
+                <div class="form-block">
+                    <label for="playerName">Nama Lengkap Petualang (Siswa):</label>
+                    <input type="text" id="playerName" class="text-input" placeholder="Masukkan nama lengkap & kelas kamu..." maxlength="38">
+                    <div class="error-msg" id="nameErr">⚠️ Nama wajib diisi agar dapat dicetak pada sertifikat petualangan!</div>
+                </div>
+
+                <div class="form-block">
+                    <label>Pilih Karakter Avatar:</label>
+                    <div class="avatar-grid">
+                        <div class="avatar-option selected" onclick="chooseAvatar('staf', this)">
+                            <div class="avatar-preview" style="background:#dbeafe;">🧑‍💼</div>
+                            <div class="avatar-info">
+                                <h4>Staf Muda MPLB</h4>
+                                <span>Cekatan & teliti dalam pencatatan</span>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="chooseAvatar('manajer', this)">
+                            <div class="avatar-preview" style="background:#ccfbf1;">👩‍💼</div>
+                            <div class="avatar-info">
+                                <h4>Manajer Junior</h4>
+                                <span>Ahli strategi tata ruang & K3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quest-brief">
+                    <strong>📜 Panduan Petualangan:</strong>
+                    <ul>
+                        <li>Gunakan <b>Tombol Panah / WASD</b>, <b>D-Pad di layar</b>, atau <b>Klik langsung ruangan tujuan</b> untuk menggerakkan karaktermu.</li>
+                        <li>Dekati karakter penjaga ruangan bertanda <b>(!)</b> untuk memulai tantangan studi kasus OTK Sarpras.</li>
+                        <li>Selesaikan keempat zona untuk membuka gelar <b>Master Sarpras Nusantara</b>!</li>
+                    </ul>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="flex:2;" onclick="startAdventure()">Mulai Petualangan 🎮</button>
+                    <a href="index.html" class="btn btn-outline" style="flex:1;">Portal Utama</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: 2D TOP-DOWN OFFICE WORLD -->
+        <section id="screenWorld" class="screen">
+            <div class="world-wrapper">
+                <div class="quest-tracker-bar">
+                    <div class="quest-objective">
+                        <span class="pulse-dot"></span>
+                        <span id="questHintText">Misi Aktif: Kunjungi Gudang Logistik (Kiri Atas) & bicara dengan Pak Budi!</span>
+                    </div>
+                    <div style="font-size:0.78rem; color:#94a3b8;">
+                        Klik ruangan atau gunakan panah untuk berjalan
+                    </div>
+                </div>
+
+                <div class="canvas-container" id="canvasBox">
+                    <canvas id="officeCanvas"></canvas>
+                    <button class="interact-banner" id="interactBtn" onclick="triggerNearbyNPC()">
+                        💬 Bicara dengan <span id="nearbyNpcName">NPC</span> (Tekan Spasi / Klik)
+                    </button>
+                </div>
+
+                <!-- Controls & Quick Navigation -->
+                <div class="controls-panel">
+                    <div class="dpad-controls">
+                        <button class="dpad-btn" onmousedown="setKey('ArrowLeft', true)" onmouseup="setKey('ArrowLeft', false)" ontouchstart="setKey('ArrowLeft', true)" ontouchend="setKey('ArrowLeft', false)">◀</button>
+                        <button class="dpad-btn" onmousedown="setKey('ArrowUp', true)" onmouseup="setKey('ArrowUp', false)" ontouchstart="setKey('ArrowUp', true)" ontouchend="setKey('ArrowUp', false)">▲</button>
+                        <button class="dpad-btn" onmousedown="setKey('ArrowDown', true)" onmouseup="setKey('ArrowDown', false)" ontouchstart="setKey('ArrowDown', true)" ontouchend="setKey('ArrowDown', false)">▼</button>
+                        <button class="dpad-btn" onmousedown="setKey('ArrowRight', true)" onmouseup="setKey('ArrowRight', false)" ontouchstart="setKey('ArrowRight', true)" ontouchend="setKey('ArrowRight', false)">▶</button>
+                        <button class="action-btn-mobile" onclick="triggerNearbyNPC()">💬 Interaksi</button>
+                    </div>
+
+                    <div class="zone-shortcuts">
+                        <button class="zone-chip" id="chip0" onclick="walkToZone(0)">1. Gudang Logistik</button>
+                        <button class="zone-chip" id="chip1" onclick="walkToZone(1)">2. R. Pengadaan</button>
+                        <button class="zone-chip" id="chip2" onclick="walkToZone(2)">3. R. Kerja & K3</button>
+                        <button class="zone-chip" id="chip3" onclick="walkToZone(3)">4. R. Arsip</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: VICTORY & CERTIFICATE -->
+        <section id="screenVictory" class="screen">
+            <div class="cert-wrapper">
+                <div class="cert-frame">
+                    <div class="cert-tag">Sertifikat Penyelesaian Misi RPG</div>
+                    <p style="font-size:0.88rem; color:var(--text-muted);">Penghargaan diberikan kepada petualang terbaik:</p>
+                    <div class="cert-student" id="certStudentName">Nama Siswa</div>
+                    <div class="cert-title-badge" id="certRankTitle">🏆 Master Sarpras Nusantara</div>
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;" id="certDescText">
+                        Telah menaklukkan seluruh tantangan tata kelola sarana dan prasarana perkantoran!
+                    </p>
+
+                    <div class="earned-badges-row">
+                        <div class="earned-badge-card" id="resBadge0">📦 Logistik & Inventaris</div>
+                        <div class="earned-badge-card" id="resBadge1">📑 Regulasi Pengadaan</div>
+                        <div class="earned-badge-card" id="resBadge2">🦺 Ergonomi & K3</div>
+                        <div class="earned-badge-card" id="resBadge3">🗄️ Manajemen Arsip</div>
+                    </div>
+
+                    <div class="summary-stats">
+                        <div class="sum-box">
+                            <div class="sum-val" style="color:var(--primary);" id="certScore">0 XP</div>
+                            <div class="sum-lbl">Total XP Diraih</div>
+                        </div>
+                        <div class="sum-box">
+                            <div class="sum-val" style="color:var(--success);" id="certZones">4 / 4</div>
+                            <div class="sum-lbl">Zona Ditaklukkan</div>
+                        </div>
+                        <div class="sum-box">
+                            <div class="sum-val" style="color:var(--accent);" id="certAccuracy">100%</div>
+                            <div class="sum-lbl">Ketepatan Keputusan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="competency-panel">
+                    <h4>📋 Ringkasan Evaluasi Kompetensi:</h4>
+                    <ul class="competency-list" id="competencyList"></ul>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF Sertifikat</button>
+                    <button class="btn btn-success" onclick="restartAdventure()">🔄 Petualangan Baru</button>
+                    <a href="index.html" class="btn btn-outline">🏠 Kembali ke Portal</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RPG DIALOG & CHALLENGE MODAL -->
+    <div class="dialog-overlay" id="dialogOverlay">
+        <div class="rpg-dialog-box">
+            <div class="npc-header">
+                <div class="npc-profile">
+                    <div class="npc-avatar-circle" id="dlgNpcEmoji">👷‍♂️</div>
+                    <div class="npc-meta">
+                        <h3 id="dlgNpcName">Pak Budi - Kepala Gudang</h3>
+                        <span id="dlgZoneName">Zona 1: Gudang Logistik</span>
+                    </div>
+                </div>
+                <div class="q-step-pill" id="dlgStepPill">Tantangan 1 / 3</div>
+            </div>
+
+            <div class="dialog-body">
+                <div class="speech-bubble" id="dlgQuestionText">
+                    Memuat dialog misi...
+                </div>
+
+                <div class="choices-grid" id="dlgChoices"></div>
+
+                <div class="dialog-feedback" id="dlgFeedback">
+                    <div class="fb-heading" id="dlgFbHeading"></div>
+                    <div class="fb-text" id="dlgFbText"></div>
+                    <button class="btn btn-primary" style="width:100%;" id="dlgNextBtn" onclick="nextDialogStep()">Lanjutkan &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. DATA MISI & STUDI KASUS PER ZONA (12 TANTANGAN)
+           ========================================================= */
+        const ZONES_DATA = [
+            {
+                id: 0,
+                name: "Gudang Logistik",
+                shortName: "1. Gudang Logistik",
+                badgeIcon: "📦",
+                badgeTitle: "Ahli Logistik & Inventaris",
+                npcName: "Pak Budi (Kepala Gudang)",
+                npcEmoji: "👷‍♂️",
+                npcColor: "#2563eb",
+                // Koordinat logis dalam dunia 800x500
+                x: 175,
+                y: 125,
+                roomRect: { x: 20, y: 20, w: 330, h: 195 },
+                completed: false,
+                questions: [
+                    {
+                        text: "Selamat datang di Gudang Logistik! Baru saja datang kiriman: 5 unit Komputer Desktop, 1 unit Gedung Arsip baru, dan 10 rim Kertas HVS. Manakah yang termasuk PRASARANA kantor?",
+                        options: [
+                            "Komputer Desktop dan Kertas HVS karena dipakai setiap hari",
+                            "Gedung Arsip baru karena merupakan fasilitas ruang penunjang tidak langsung",
+                            "Kertas HVS karena termasuk barang habis pakai",
+                            "Semua barang tersebut adalah sarana kantor"
+                        ],
+                        correct: 1,
+                        topic: "Klasifikasi Sarana vs Prasarana",
+                        explain: "Tepat! Gedung, ruangan, dan lahan parkir adalah Prasarana (penunjang tidak langsung), sedangkan komputer dan ATK adalah Sarana (alat kerja langsung)."
+                    },
+                    {
+                        text: "Setelah 5 unit Komputer Desktop baru diperiksa kualitasnya oleh panitia penerima, buku administrasi pertama apakah yang wajib kita isi untuk mencatat aset inventaris tersebut?",
+                        options: [
+                            "Buku Induk Barang Inventaris",
+                            "Buku Agenda Surat Masuk",
+                            "Buku Kas Kecil (Petty Cash)",
+                            "Kartu Kendali Barang Habis Pakai"
+                        ],
+                        correct: 0,
+                        topic: "Pencatatan Buku Induk Inventaris",
+                        explain: "Benar! Seluruh barang tidak habis pakai (inventaris) wajib dicatat terlebih dahulu ke dalam Buku Induk Barang Inventaris sebelum diberi kode barang."
+                    },
+                    {
+                        text: "Bagaimana cara membedakan pencatatan Kertas HVS (habis pakai) dengan Lemari Arsip Besi (tidak habis pakai) dalam administrasi gudang?",
+                        options: [
+                            "Keduanya dicatat dalam Buku Penghapusan Aset",
+                            "Kertas HVS dicatat pada Buku Barang Habis Pakai / Kartu Stok, sedangkan Lemari Arsip di Buku Induk Inventaris",
+                            "Lemari arsip tidak perlu diberi kode inventaris karena berat",
+                            "Kertas HVS dicatat dalam Kartu Inventaris Ruangan (KIR)"
+                        ],
+                        correct: 1,
+                        topic: "Administrasi Barang Habis Pakai vs Inventaris",
+                        explain: "Sangat tepat! Barang habis pakai dikelola melalui Kartu Persediaan/Stok, sedangkan barang tahan lama dicatat di Buku Induk Inventaris dan KIR."
+                    }
+                ]
+            },
+            {
+                id: 1,
+                name: "Ruang Rapat Pengadaan",
+                shortName: "2. R. Pengadaan",
+                badgeIcon: "📑",
+                badgeTitle: "Strategis Pengadaan",
+                npcName: "Bu Sari (Staf Perencanaan)",
+                npcEmoji: "👩‍💼",
+                npcColor: "#0d9488",
+                x: 625,
+                y: 125,
+                roomRect: { x: 450, y: 20, w: 330, h: 195 },
+                completed: false,
+                questions: [
+                    {
+                        text: "Halo Petualang! Sebelum mengajukan anggaran pembelian mesin fotokopi dan printer baru tahun ini, dokumen analisis kebutuhan apa yang harus kita susun pertama kali?",
+                        options: [
+                            "Berita Acara Pemusnahan Barang",
+                            "Daftar Kebutuhan Barang (DKB) / Rencana Kebutuhan Barang Unit (RKBU)",
+                            "Surat Jalan Pengiriman Ekspedisi",
+                            "Laporan Neraca Laba Rugi"
+                        ],
+                        correct: 1,
+                        topic: "Perencanaan Kebutuhan (DKB/RKBU)",
+                        explain: "Tepat sekali! Pengadaan sarana kantor harus berbasis analisis kebutuhan yang dituangkan dalam DKB/RKBU agar efisien dan sesuai anggaran."
+                    },
+                    {
+                        text: "Dalam memilih vendor penyedia peralatan kantor, prinsip utama regulasi pengadaan barang/jasa yang wajib kita pegang teguh adalah...",
+                        options: [
+                            "Memilih vendor milik kerabat terdekat tanpa membandingkan harga",
+                            "Efektif, efisien, transparan, terbuka, bersaing, adil, dan akuntabel",
+                            "Selalu membeli barang paling murah meskipun tanpa garansi resmi",
+                            "Membeli barang terlebih dahulu baru meminta persetujuan pimpinan"
+                        ],
+                        correct: 1,
+                        topic: "Prinsip Regulasi Pengadaan Sarpras",
+                        explain: "Luar biasa! Prinsip pengadaan yang transparan, bersaing, efektif, dan akuntabel menjamin kualitas barang dan mencegah penyimpangan anggaran."
+                    },
+                    {
+                        text: "Ketika barang pesanan tiba di kantor dan ditemukan 1 unit monitor mengalami cacat layar, tindakan tepat yang harus dilakukan panitia pemeriksa adalah...",
+                        options: [
+                            "Tetap menandatangani Berita Acara Serah Terima (BAST) tanpa catatan",
+                            "Menunda penandatanganan BAST untuk unit tersebut dan meminta retur/penggantian sesuai kontrak",
+                            "Memperbaikinya sendiri menggunakan dana pribadi staf",
+                            "Menyimpannya di gudang tanpa melapor ke vendor"
+                        ],
+                        correct: 1,
+                        topic: "Prosedur Penerimaan & Pemeriksaan Barang",
+                        explain: "Benar! Pemeriksaan fisik wajib dilakukan sebelum menandatangani BAST agar barang cacat dapat segera diklaim garansi atau ditukar oleh vendor."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Ruang Kerja Utama & K3",
+                shortName: "3. R. Kerja & K3",
+                badgeIcon: "🦺",
+                badgeTitle: "Pelopor Ergonomi & K3",
+                npcName: "Pak Dimas (Supervisor K3)",
+                npcEmoji: "👨‍🔧",
+                npcColor: "#d97706",
+                x: 175,
+                y: 375,
+                roomRect: { x: 20, y: 285, w: 330, h: 195 },
+                completed: false,
+                questions: [
+                    {
+                        text: "Perhatikan tata ruang kerja ini! Bagian Resepsionis dan Bagian Pelayanan Umum sering bertukar dokumen fisik setiap 10 menit. Asas tata ruang kantor apa yang mengharuskan posisi keduanya berdekatan?",
+                        options: [
+                            "Asas Jarak Terpendek (Rangkaian Kerja)",
+                            "Asas Keamanan dan Keselamatan",
+                            "Asas Penggunaan Segenap Ruang Vertikal",
+                            "Asas Dekorasi Estetika"
+                        ],
+                        correct: 0,
+                        topic: "Asas Tata Ruang Kantor (Office Layout)",
+                        explain: "Tepat! Asas Jarak Terpendek mengatur agar unit kerja yang saling berhubungan diletakkan berdekatan sehingga menghemat waktu dan tenaga pegawai."
+                    },
+                    {
+                        text: "Demi menerapkan ergonomi K3 Perkantoran (Permenkes No. 48/2016) bagi staf yang bekerja 8 jam di depan komputer, bagaimana posisi layar monitor yang ideal?",
+                        options: [
+                            "Bagian atas layar sejajar tinggi mata dengan jarak pandang 45–70 cm",
+                            "Monitor diletakkan jauh di atas kepala agar leher selalu mendongak",
+                            "Jarak mata ke layar kurang dari 15 cm",
+                            "Layar membelakangi operator"
+                        ],
+                        correct: 0,
+                        topic: "Ergonomi Kerja Komputer (K3)",
+                        explain: "Sangat tepat! Posisi monitor sejajar mata pada jarak 45–70 cm mencegah kelelahan mata (Computer Vision Syndrome) dan nyeri tulang leher."
+                    },
+                    {
+                        text: "Jika terjadi percikan api akibat korsleting pada stopkontak komputer di ruang kerja, jenis APAR apa yang paling aman digunakan?",
+                        options: [
+                            "APAR Karbon Dioksida (CO2) atau Dry Chemical Powder",
+                            "APAR jenis Air (Water) bertekanan tinggi",
+                            "Menyiram langsung dengan air galon minum",
+                            "APAR jenis Busa (Foam) basah"
+                        ],
+                        correct: 0,
+                        topic: "Keselamatan Kerja & Penanganan Kebakaran",
+                        explain: "Benar! Kebakaran listrik (Kelas C) tidak boleh dipadamkan dengan air atau busa karena menghantarkan arus listrik. Gunakan APAR CO2 atau Serbuk Kimia Kering."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "Ruang Arsip & Penghapusan",
+                shortName: "4. R. Arsip",
+                badgeIcon: "🗄️",
+                badgeTitle: "Master Tata Kelola Aset",
+                npcName: "Bu Rina (Kepala Arsip & Aset)",
+                npcEmoji: "👩‍🏫",
+                npcColor: "#7c3aed",
+                x: 625,
+                y: 375,
+                roomRect: { x: 450, y: 285, w: 330, h: 195 },
+                completed: false,
+                questions: [
+                    {
+                        text: "Tantangan terakhir! Di ruang ini terdapat 6 unit printer lama yang rusak berat dan tidak ekonomis lagi untuk diperbaiki. Langkah penghapusan aset yang sah secara hukum adalah...",
+                        options: [
+                            "Membentuk Panitia Penghapusan, membuat Berita Acara, melelang/memusnahkan, lalu mencoretnya dari Buku Induk Inventaris",
+                            "Menjualnya secara pribadi dan uangnya dibagikan ke staf ruangan",
+                            "Membuangnya diam-diam ke tempat pembuangan sampah luar kantor",
+                            "Membiarkannya menumpuk selamanya tanpa dicatat"
+                        ],
+                        correct: 0,
+                        topic: "Prosedur Penghapusan Barang Inventaris",
+                        explain: "Sempurna! Penghapusan inventaris wajib melalui panitia resmi, persetujuan pimpinan, Berita Acara Penghapusan, serta pencoretan dari Buku Induk Inventaris."
+                    },
+                    {
+                        text: "Agar dokumen rahasia perusahaan yang sudah habis masa retensinya tidak disalahgunakan pihak luar saat dimusnahkan, peralatan kantor apa yang paling tepat digunakan?",
+                        options: [
+                            "Mesin Penghancur Kertas (Paper Shredder)",
+                            "Mesin Laminating (Laminator)",
+                            "Mesin Penjilid Spiral",
+                            "Mesin Absensi Sidik Jari"
+                        ],
+                        correct: 0,
+                        topic: "Peralatan Pemusnahan Dokumen",
+                        explain: "Tepat! Paper Shredder mencacah dokumen rahasia menjadi potongan kecil sehingga informasinya tidak dapat dibaca kembali."
+                    },
+                    {
+                        text: "Setiap ruangan di kantor wajib menempelkan daftar barang inventaris yang berada di dalam ruangan tersebut agar mudah diawasi. Dokumen apakah itu?",
+                        options: [
+                            "Kartu Inventaris Ruangan (KIR)",
+                            "Surat Perintah Perjalanan Dinas (SPPD)",
+                            "Buku Ekspedisi Intern",
+                            "Formulir Cuti Pegawai"
+                        ],
+                        correct: 0,
+                        topic: "Pengawasan Inventaris Ruangan (KIR)",
+                        explain: "Luar biasa! Kartu Inventaris Ruangan (KIR) memuat daftar seluruh aset inventaris di suatu ruangan untuk memudahkan kontrol dan stock opname."
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           2. STATE GAME & KARAKTER
+           ========================================================= */
+        let player = {
+            name: "",
+            avatarType: "staf", // 'staf' atau 'manajer'
+            x: 400,
+            y: 250,
+            targetX: null,
+            targetY: null,
+            speed: 3.4,
+            radius: 16,
+            walkFrame: 0,
+            facing: "down"
+        };
+
+        let gameState = {
+            xp: 0,
+            lives: 3,
+            totalAnswered: 0,
+            totalCorrect: 0,
+            weakTopics: new Set(),
+            activeZoneId: null,
+            activeQIndex: 0,
+            isDialogOpen: false,
+            animTime: 0
+        };
+
+        const keysPressed = {};
+        let canvas, ctx;
+        const WORLD_W = 800;
+        const WORLD_H = 500;
+
+        /* =========================================================
+           3. AUDIO SYNTHESIZER (TONE.JS)
+           ========================================================= */
+        let synth = null;
+        function playSFX(type) {
+            try {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                }
+                if (!synth) return;
+                if (Tone.context.state !== 'running') Tone.start();
+
+                const now = Tone.now();
+                if (type === 'step') {
+                    synth.triggerAttackRelease("C3", "32n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease(["E5", "G5", "B5"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["D3", "Ab3"], "8n", now);
+                } else if (type === 'badge') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.16);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.24);
+                }
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           4. SETUP & NAVIGATION
+           ========================================================= */
+        function chooseAvatar(type, el) {
+            player.avatarType = type;
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startAdventure() {
+            const nameVal = document.getElementById('playerName').value.trim();
+            const errEl = document.getElementById('nameErr');
+            if (!nameVal) {
+                errEl.style.display = 'block';
+                document.getElementById('playerName').focus();
+                return;
+            }
+            errEl.style.display = 'none';
+            player.name = nameVal;
+
+            // Reset progress
+            ZONES_DATA.forEach((z, idx) => {
+                z.completed = false;
+                document.getElementById(`badgeSlot${idx}`).classList.remove('unlocked');
+                document.getElementById(`chip${idx}`).classList.remove('done');
+            });
+
+            gameState.xp = 0;
+            gameState.lives = 3;
+            gameState.totalAnswered = 0;
+            gameState.totalCorrect = 0;
+            gameState.weakTopics.clear();
+            gameState.isDialogOpen = false;
+
+            player.x = 400;
+            player.y = 250;
+            player.targetX = null;
+            player.targetY = null;
+
+            document.getElementById('hudPlayerTag').textContent = `${player.avatarType === 'staf' ? '🧑‍💼' : '👩‍💼'} ${player.name}`;
+            document.getElementById('hudPlayerTag').style.display = 'inline-block';
+            document.getElementById('hudStatsBar').style.display = 'flex';
+            updateHUD();
+            updateQuestTracker();
+
+            showScreen('screenWorld');
+            initCanvas();
+        }
+
+        function updateHUD() {
+            let hearts = "";
+            for (let i = 0; i < 3; i++) {
+                hearts += i < gameState.lives ? "❤️" : "🖤";
+            }
+            document.getElementById('hudHearts').textContent = hearts;
+            document.getElementById('hudXP').textContent = gameState.xp;
+        }
+
+        function updateQuestTracker() {
+            const nextZone = ZONES_DATA.find(z => !z.completed);
+            const hintEl = document.getElementById('questHintText');
+            if (nextZone) {
+                hintEl.textContent = `Misi Berikutnya: Kunjungi ${nextZone.name} & bicara dengan ${nextZone.npcName}!`;
+            } else {
+                hintEl.textContent = "Semua Zona Selesai! Menyiapkan Sertifikat Kemenangan...";
+            }
+        }
+
+        /* =========================================================
+           5. HTML5 CANVAS 2D ENGINE (TOP-DOWN RPG OFFICE)
+           ========================================================= */
+        function initCanvas() {
+            canvas = document.getElementById('officeCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = WORLD_W;
+            canvas.height = WORLD_H;
+
+            // Click / Tap on canvas to move player
+            canvas.onclick = function(e) {
+                if (gameState.isDialogOpen) return;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = WORLD_W / rect.width;
+                const scaleY = WORLD_H / rect.height;
+                const clickX = (e.clientX - rect.left) * scaleX;
+                const clickY = (e.clientY - rect.top) * scaleY;
+
+                player.targetX = Math.max(35, Math.min(WORLD_W - 35, clickX));
+                player.targetY = Math.max(35, Math.min(WORLD_H - 35, clickY));
+            };
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function setKey(key, val) {
+            keysPressed[key] = val;
+            if (val) {
+                player.targetX = null;
+                player.targetY = null;
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                if (document.getElementById('screenWorld').classList.contains('active') && !gameState.isDialogOpen) {
+                    e.preventDefault();
+                }
+            }
+            keysPressed[e.key] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) {
+                player.targetX = null;
+                player.targetY = null;
+            }
+            if ((e.code === 'Space' || e.key === 'Enter') && !gameState.isDialogOpen) {
+                triggerNearbyNPC();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keysPressed[e.key] = false;
+        });
+
+        function walkToZone(zoneIdx) {
+            if (gameState.isDialogOpen) return;
+            const z = ZONES_DATA[zoneIdx];
+            player.targetX = z.x;
+            player.targetY = z.y + 42;
+        }
+
+        function updatePlayerMovement() {
+            if (gameState.isDialogOpen) return;
+
+            let dx = 0;
+            let dy = 0;
+
+            if (keysPressed['ArrowLeft'] || keysPressed['a'] || keysPressed['A']) dx -= 1;
+            if (keysPressed['ArrowRight'] || keysPressed['d'] || keysPressed['D']) dx += 1;
+            if (keysPressed['ArrowUp'] || keysPressed['w'] || keysPressed['W']) dy -= 1;
+            if (keysPressed['ArrowDown'] || keysPressed['s'] || keysPressed['S']) dy += 1;
+
+            if (dx !== 0 || dy !== 0) {
+                const len = Math.hypot(dx, dy);
+                dx = (dx / len) * player.speed;
+                dy = (dy / len) * player.speed;
+                moveWithCollision(dx, dy);
+                player.walkFrame += 0.2;
+            } else if (player.targetX !== null && player.targetY !== null) {
+                const distX = player.targetX - player.x;
+                const distY = player.targetY - player.y;
+                const dist = Math.hypot(distX, distY);
+
+                if (dist > 4) {
+                    dx = (distX / dist) * player.speed;
+                    dy = (distY / dist) * player.speed;
+                    moveWithCollision(dx, dy);
+                    player.walkFrame += 0.2;
+                } else {
+                    player.targetX = null;
+                    player.targetY = null;
+                    // Auto-trigger dialog if walked directly to an incomplete NPC
+                    const near = getNearbyNPC();
+                    if (near && !near.completed) {
+                        openZoneDialog(near.id);
+                    }
+                }
+            }
+        }
+
+        function moveWithCollision(dx, dy) {
+            const nextX = Math.max(32, Math.min(WORLD_W - 32, player.x + dx));
+            const nextY = Math.max(32, Math.min(WORLD_H - 32, player.y + dy));
+
+            // Simple wall barriers between upper and lower rooms (leaving central corridor y: 215..285 and vertical aisle x: 350..450 open)
+            const blockedLeftWall = (nextX < 345 && nextY > 205 && nextY < 295);
+            const blockedRightWall = (nextX > 455 && nextY > 205 && nextY < 295);
+
+            if (!blockedLeftWall && !blockedRightWall) {
+                player.x = nextX;
+                player.y = nextY;
+            } else {
+                // Slide along corridor
+                player.targetX = null;
+                player.targetY = null;
+            }
+        }
+
+        function getNearbyNPC() {
+            for (const z of ZONES_DATA) {
+                const dist = Math.hypot(player.x - z.x, player.y - z.y);
+                if (dist < 68) return z;
+            }
+            return null;
+        }
+
+        function triggerNearbyNPC() {
+            const near = getNearbyNPC();
+            if (near) {
+                openZoneDialog(near.id);
+            }
+        }
+
+        /* =========================================================
+           6. PROCEDURAL CANVAS RENDERING
+           ========================================================= */
+        function drawWorld() {
+            ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+            // 1. Base Corridor Floor (Tile Pattern)
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < WORLD_W; gx += 40) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_H); ctx.stroke();
+            }
+            for (let gy = 0; gy < WORLD_H; gy += 40) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_W, gy); ctx.stroke();
+            }
+
+            // Central Lobby Carpet
+            ctx.fillStyle = "#dbeafe";
+            ctx.beginPath();
+            ctx.roundRect(365, 215, 70, 70, 12);
+            ctx.fill();
+            ctx.strokeStyle = "#93c5fd";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 2. Draw 4 Office Rooms
+            const roomThemes = [
+                { fill: "#eff6ff", border: "#3b82f6", header: "#2563eb" }, // Gudang
+                { fill: "#f0fdfa", border: "#14b8a6", header: "#0d9488" }, // Pengadaan
+                { fill: "#fffbeb", border: "#f59e0b", header: "#d97706" }, // Kerja & K3
+                { fill: "#f5f3ff", border: "#8b5cf6", header: "#7c3aed" }  // Arsip
+            ];
+
+            ZONES_DATA.forEach((z, i) => {
+                const r = z.roomRect;
+                const theme = roomThemes[i];
+
+                // Room floor
+                ctx.fillStyle = theme.fill;
+                ctx.beginPath();
+                ctx.roundRect(r.x, r.y, r.w, r.h, 14);
+                ctx.fill();
+
+                ctx.strokeStyle = z.completed ? "#10b981" : theme.border;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Room Title Banner
+                ctx.fillStyle = z.completed ? "#059669" : theme.header;
+                ctx.beginPath();
+                ctx.roundRect(r.x + 12, r.y + 10, r.w - 24, 28, 8);
+                ctx.fill();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(
+                    `${z.badgeIcon} ${z.name.toUpperCase()} ${z.completed ? '✓' : ''}`,
+                    r.x + r.w / 2,
+                    r.y + 28
+                );
+
+                // Procedural Props per Room
+                drawRoomProps(i, r);
+            });
+
+            // Corridor Dividing Walls (Visual)
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(15, 212, 335, 10);
+            ctx.fillRect(15, 278, 335, 10);
+            ctx.fillRect(450, 212, 335, 10);
+            ctx.fillRect(450, 278, 335, 10);
+
+            // Decorative Office Plants in Hallway
+            drawPlant(365, 45);
+            drawPlant(435, 45);
+            drawPlant(365, 455);
+            drawPlant(435, 455);
+
+            // 3. Draw Target Destination Marker (if click-moving)
+            if (player.targetX !== null && player.targetY !== null) {
+                ctx.strokeStyle = "#2563eb";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(player.targetX, player.targetY, 8 + Math.sin(gameState.animTime * 0.15) * 3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 4. Draw NPCs
+            ZONES_DATA.forEach(z => {
+                drawCharacter(z.x, z.y, z.npcColor, z.npcEmoji, z.npcName.split(' ')[0] + ' ' + z.npcName.split(' ')[1], false, 0);
+
+                // Floating Quest Indicator (! or ✓)
+                const bounce = Math.sin(gameState.animTime * 0.1) * 4;
+                ctx.fillStyle = z.completed ? "#10b981" : "#f59e0b";
+                ctx.beginPath();
+                ctx.arc(z.x, z.y - 34 + bounce, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 13px 'Plus Jakarta Sans', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(z.completed ? "✓" : "!", z.x, z.y - 29 + bounce);
+            });
+
+            // 5. Draw Player Character
+            const pEmoji = player.avatarType === 'staf' ? "🧑‍💼" : "👩‍💼";
+            const pColor = player.avatarType === 'staf' ? "#1d4ed8" : "#0f766e";
+            drawCharacter(player.x, player.y, pColor, pEmoji, player.name.split(' ')[0], true, player.walkFrame);
+
+            // 6. Check Proximity for Interact Banner
+            const near = getNearbyNPC();
+            const interactBtn = document.getElementById('interactBtn');
+            if (near && !gameState.isDialogOpen) {
+                document.getElementById('nearbyNpcName').textContent = near.npcName;
+                interactBtn.classList.add('visible');
+            } else {
+                interactBtn.classList.remove('visible');
+            }
+        }
+
+        function drawRoomProps(roomIdx, r) {
+            ctx.save();
+            if (roomIdx === 0) {
+                // Gudang: Rak Logistik & Kardus
+                ctx.fillStyle = "#93c5fd";
+                ctx.fillRect(r.x + 22, r.y + 55, 65, 22);
+                ctx.fillRect(r.x + 22, r.y + 145, 65, 22);
+                ctx.fillStyle = "#f59e0b";
+                ctx.fillRect(r.x + 255, r.y + 60, 28, 28);
+                ctx.fillRect(r.x + 265, r.y + 135, 32, 26);
+            } else if (roomIdx === 1) {
+                // Ruang Rapat: Meja Konferensi Oval
+                ctx.fillStyle = "#99f6e4";
+                ctx.beginPath();
+                ctx.roundRect(r.x + 105, r.y + 135, 120, 38, 16);
+                ctx.fill();
+                ctx.strokeStyle = "#0d9488";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (roomIdx === 2) {
+                // Ruang Kerja & K3: Meja Komputer & APAR Merah
+                ctx.fillStyle = "#fde68a";
+                ctx.fillRect(r.x + 30, r.y + 65, 70, 34);
+                ctx.fillRect(r.x + 230, r.y + 65, 70, 34);
+                // APAR icon box
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath();
+                ctx.roundRect(r.x + 25, r.y + 145, 22, 32, 6);
+                ctx.fill();
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 8px sans-serif";
+                ctx.fillText("APAR", r.x + 36, r.y + 164);
+            } else if (roomIdx === 3) {
+                // Ruang Arsip: Lemari Filing Cabinet
+                ctx.fillStyle = "#c4b5fd";
+                for (let k = 0; k < 3; k++) {
+                    ctx.fillRect(r.x + 25 + (k * 34), r.y + 55, 28, 42);
+                }
+                ctx.fillStyle = "#ddd6fe";
+                ctx.fillRect(r.x + 230, r.y + 135, 70, 35);
+            }
+            ctx.restore();
+        }
+
+        function drawPlant(x, y) {
+            ctx.fillStyle = "#b45309";
+            ctx.beginPath();
+            ctx.arc(x, y + 6, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#10b981";
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCharacter(x, y, ringColor, emoji, label, isPlayer, walkFrame) {
+            const bob = isPlayer ? Math.abs(Math.sin(walkFrame)) * 3 : 0;
+
+            // Shadow
+            ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+            ctx.beginPath();
+            ctx.ellipse(x, y + 16, 14, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Character Base Circle
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(x, y - bob, 17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = ringColor;
+            ctx.lineWidth = isPlayer ? 3.5 : 2.5;
+            ctx.stroke();
+
+            // Emoji Avatar
+            ctx.font = "20px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(emoji, x, y - bob + 1);
+
+            // Name Tag Pill
+            ctx.font = "bold 10px 'Plus Jakarta Sans', sans-serif";
+            const textW = ctx.measureText(label).width + 12;
+            ctx.fillStyle = isPlayer ? "#1e293b" : "rgba(30, 41, 59, 0.82)";
+            ctx.beginPath();
+            ctx.roundRect(x - textW / 2, y + 20, textW, 16, 6);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(label, x, y + 31);
+        }
+
+        function gameLoop() {
+            if (!document.getElementById('screenWorld').classList.contains('active')) return;
+            gameState.animTime++;
+            updatePlayerMovement();
+            drawWorld();
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* =========================================================
+           7. RPG DIALOG & MISSION ENGINE
+           ========================================================= */
+        function openZoneDialog(zoneId) {
+            const zone = ZONES_DATA[zoneId];
+            gameState.activeZoneId = zoneId;
+            gameState.activeQIndex = 0;
+            gameState.isDialogOpen = true;
+            player.targetX = null;
+            player.targetY = null;
+
+            document.getElementById('dlgNpcEmoji').textContent = zone.npcEmoji;
+            document.getElementById('dlgNpcName').textContent = zone.npcName;
+            document.getElementById('dlgZoneName').textContent = `Zona ${zoneId + 1}: ${zone.name}`;
+
+            document.getElementById('dialogOverlay').classList.add('active');
+            renderDialogQuestion();
+        }
+
+        function renderDialogQuestion() {
+            const zone = ZONES_DATA[gameState.activeZoneId];
+            const q = zone.questions[gameState.activeQIndex];
+
+            document.getElementById('dlgStepPill').textContent = `Tantangan ${gameState.activeQIndex + 1} / ${zone.questions.length}`;
+            document.getElementById('dlgQuestionText').textContent = q.text;
+
+            const choicesBox = document.getElementById('dlgChoices');
+            choicesBox.innerHTML = '';
+
+            const keys = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerHTML = `
+                    <span class="choice-key">${keys[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => submitDialogAnswer(idx, btn);
+                choicesBox.appendChild(btn);
+            });
+
+            const fb = document.getElementById('dlgFeedback');
+            fb.className = 'dialog-feedback';
+        }
+
+        function submitDialogAnswer(selectedIdx, btnEl) {
+            const zone = ZONES_DATA[gameState.activeZoneId];
+            const q = zone.questions[gameState.activeQIndex];
+            const allBtns = document.querySelectorAll('#dlgChoices .choice-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            gameState.totalAnswered++;
+            const isCorrect = (selectedIdx === q.correct);
+            const fb = document.getElementById('dlgFeedback');
+            const fbHead = document.getElementById('dlgFbHeading');
+            const fbText = document.getElementById('dlgFbText');
+            const nextBtn = document.getElementById('dlgNextBtn');
+
+            if (isCorrect) {
+                playSFX('correct');
+                btnEl.classList.add('correct');
+                gameState.totalCorrect++;
+                gameState.xp += 100;
+
+                fb.className = 'dialog-feedback show ok';
+                fbHead.textContent = "✅ Jawaban Tepat! (+100 XP)";
+                fbText.textContent = q.explain;
+            } else {
+                playSFX('wrong');
+                btnEl.classList.add('wrong');
+                allBtns[q.correct].classList.add('correct');
+                gameState.lives = Math.max(0, gameState.lives - 1);
+                gameState.weakTopics.add(q.topic);
+
+                fb.className = 'dialog-feedback show bad';
+                fbHead.textContent = "❌ Kurang Tepat! (-1 Energi)";
+                fbText.textContent = q.explain;
+            }
+
+            updateHUD();
+
+            if (gameState.lives <= 0) {
+                nextBtn.textContent = "Energi Habis! Pulihkan & Ulangi Zona 🔄";
+            } else if (gameState.activeQIndex + 1 < zone.questions.length) {
+                nextBtn.textContent = "Tantangan Berikutnya →";
+            } else {
+                nextBtn.textContent = `Klaim Lencana ${zone.badgeIcon} & Lanjutkan!`;
+            }
+        }
+
+        function nextDialogStep() {
+            const zone = ZONES_DATA[gameState.activeZoneId];
+
+            // Jika nyawa habis, pulihkan nyawa dan ulang zona ini agar siswa tetap bisa menyelesaikan petualangan
+            if (gameState.lives <= 0) {
+                gameState.lives = 3;
+                updateHUD();
+                closeDialog();
+                return;
+            }
+
+            gameState.activeQIndex++;
+            if (gameState.activeQIndex < zone.questions.length) {
+                renderDialogQuestion();
+            } else {
+                // Selesai zona ini!
+                if (!zone.completed) {
+                    zone.completed = true;
+                    gameState.xp += 150; // Bonus lencana
+                    playSFX('badge');
+                    document.getElementById(`badgeSlot${zone.id}`).classList.add('unlocked');
+                    document.getElementById(`chip${zone.id}`).classList.add('done');
+                    updateHUD();
+                }
+                closeDialog();
+                updateQuestTracker();
+
+                // Cek apakah semua 4 zona sudah selesai
+                if (ZONES_DATA.every(z => z.completed)) {
+                    setTimeout(showVictoryCertificate, 450);
+                }
+            }
+        }
+
+        function closeDialog() {
+            document.getElementById('dialogOverlay').classList.remove('active');
+            gameState.isDialogOpen = false;
+        }
+
+        /* =========================================================
+           8. VICTORY & CERTIFICATE GENERATOR
+           ========================================================= */
+        function showVictoryCertificate() {
+            playSFX('badge');
+            showScreen('screenVictory');
+
+            document.getElementById('certStudentName').textContent = player.name;
+            document.getElementById('certScore').textContent = `${gameState.xp} XP`;
+
+            const accuracy = gameState.totalAnswered > 0
+                ? Math.round((gameState.totalCorrect / gameState.totalAnswered) * 100)
+                : 100;
+            document.getElementById('certAccuracy').textContent = `${accuracy}%`;
+
+            const titleEl = document.getElementById('certRankTitle');
+            if (accuracy >= 85) {
+                titleEl.textContent = "🏆 Master Sarpras Nusantara (Predikat: Sangat Kompeten)";
+            } else if (accuracy >= 65) {
+                titleEl.textContent = "🎖️ Manajer Sarpras Handal (Predikat: Kompeten)";
+            } else {
+                titleEl.textContent = "📜 Petualang Sarpras Muda (Predikat: Cukup Kompeten)";
+            }
+
+            const compList = document.getElementById('competencyList');
+            compList.innerHTML = '';
+
+            if (gameState.weakTopics.size === 0) {
+                const li = document.createElement('li');
+                li.innerHTML = "<strong>Sempurna!</strong> Kamu menguasai seluruh aspek klasifikasi sarpras, perencanaan DKB/RKBU, tata ruang & K3 perkantoran, hingga penghapusan inventaris tanpa kesalahan.";
+                compList.appendChild(li);
+            } else {
+                const liIntro = document.createElement('li');
+                liIntro.innerHTML = "Kamu berhasil menaklukkan seluruh zona! Topik berikut disarankan untuk diulas kembali agar pemahamanmu semakin tajam:";
+                compList.appendChild(liIntro);
+
+                gameState.weakTopics.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = t;
+                    compList.appendChild(li);
+                });
+            }
+        }
+
+        function restartAdventure() {
+            document.getElementById('hudPlayerTag').style.display = 'none';
+            document.getElementById('hudStatsBar').style.display = 'none';
+            showScreen('screenSetup');
+        }
+    </script>
+</body>
+</html>
