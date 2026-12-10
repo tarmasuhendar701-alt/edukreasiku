@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Implementasi SPMI Berbasis Rapor Pendidikan 2025 & PBD - SMK IPTEK Al-Ikhwan Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F2942',
+              light: '#1B3B5A',
+              dark: '#091A2B',
+            },
+            teal: {
+              DEFAULT: '#0D7377',
+              light: '#14919B',
+              soft: '#E6F4F4',
+            },
+            amber: {
+              DEFAULT: '#D97706',
+              soft: '#FEF3C7',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .slide-fade {
+      animation: slideFade 0.35s ease-out;
+    }
+    @keyframes slideFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal selection:text-white">
+
+  <!-- TOP HEADER BAR & HORIZONTAL NAVBAR -->
+  <header class="sticky top-0 z-40 bg-navy text-white shadow-md border-b border-navy-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand & School Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-md ring-2 ring-amber-400/70 shrink-0 overflow-hidden">
+          <img
+            src="https://yt3.googleusercontent.com/ytc/AIdro_lr41-j-lJ1SYemSIqSo41mZTuC0y4WwSMwxsC8z0JZ8g=s900-c-k-c0x00ffffff-no-rj"
+            alt="Logo SMK IPTEK Al-Ikhwan Karawang"
+            class="w-full h-full object-contain rounded-full"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+          <svg style="display:none" class="w-full h-full text-emerald-700 p-1" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,4 58,20 50,58 14,58 6,20" fill="#15803D" stroke="#FACC15" stroke-width="3"/>
+            <rect x="20" y="32" width="24" height="12" rx="2" fill="#FFFFFF"/>
+            <path d="M18 48 A16 16 0 0 0 46 48" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight min-w-0">
+          <span class="block text-[11px] sm:text-xs font-semibold tracking-wider text-amber-400 uppercase truncate">SMK IPTEK AL-IKHWAN KARAWANG</span>
+          <span class="block text-sm sm:text-base font-bold text-white truncate">SPMI & Rapor Pendidikan 2025</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Mini Readiness Pill -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="navigateToSection(7)" title="Klik untuk menuju Matriks & Checklist Monev" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-light hover:bg-navy-dark text-xs font-semibold text-slate-200 border border-slate-700 transition">
+          <i class="fa-solid fa-clipboard-check text-amber-400"></i>
+          <span>Kesiapan Monev:</span>
+          <span id="sidebarChecklistPct" class="font-bold bg-teal text-white px-2 py-0.5 rounded-full">0%</span>
+        </button>
+
+        <span class="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-medium bg-navy-light text-slate-200 border border-slate-700">
+          NPSN: 69857935
+        </span>
+
+        <!-- Toggle Dashboard / Slide Deck Mode -->
+        <div class="inline-flex rounded-xl bg-navy-dark p-1 border border-slate-700">
+          <button type="button" id="btnModeDashboard" onclick="setViewMode('dashboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-teal text-white shadow">
+            <i class="fa-solid fa-table-columns"></i>
+            <span class="hidden sm:inline">Dashboard</span>
+          </button>
+          <button type="button" id="btnModeSlide" onclick="setViewMode('slide')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-display"></i>
+            <span>Slide Deck</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HORIZONTAL NAVBAR: STRUKTUR PRESENTASI & MUTU -->
+    <nav aria-label="Struktur Presentasi & Mutu" class="bg-white/95 backdrop-blur-md text-navy border-t border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="navLinksContainer">
+        <button type="button" onclick="navigateToSection(0)" data-idx="0" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition bg-teal-soft text-teal font-semibold">
+          <span class="w-5 h-5 rounded-md bg-teal text-white text-[11px] flex items-center justify-center font-bold shrink-0">1</span>
+          <span class="whitespace-nowrap">Beranda</span>
+        </button>
+        <button type="button" onclick="navigateToSection(1)" data-idx="1" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">2</span>
+          <span class="whitespace-nowrap">Visi & Misi</span>
+        </button>
+        <button type="button" onclick="navigateToSection(2)" data-idx="2" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">3</span>
+          <span class="whitespace-nowrap">PPEPP & PBD</span>
+        </button>
+        <button type="button" onclick="navigateToSection(3)" data-idx="3" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">4</span>
+          <span class="whitespace-nowrap">1. Pemetaan Mutu</span>
+        </button>
+        <button type="button" onclick="navigateToSection(4)" data-idx="4" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">5</span>
+          <span class="whitespace-nowrap">2. Akar Masalah</span>
+        </button>
+        <button type="button" onclick="navigateToSection(5)" data-idx="5" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">6</span>
+          <span class="whitespace-nowrap">3 & 4. Benahi</span>
+        </button>
+        <button type="button" onclick="navigateToSection(6)" data-idx="6" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">7</span>
+          <span class="whitespace-nowrap">5. Evaluasi & AMI</span>
+        </button>
+        <button type="button" onclick="navigateToSection(7)" data-idx="7" class="nav-item shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+          <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center font-bold shrink-0">8</span>
+          <span class="whitespace-nowrap">Matriks TA 2027/28</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Progress Bar for Slide Mode -->
+    <div id="slideProgressWrapper" class="hidden w-full bg-navy-dark h-1.5">
+      <div id="slideProgressBar" class="bg-amber h-1.5 transition-all duration-300" style="width: 12.5%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL (FULL-WIDTH CONTENT) -->
+  <div class="max-w-7xl mx-auto min-h-[calc(100vh-7rem)]">
+    <main id="mainContentArea" class="w-full p-4 sm:p-6 lg:p-8 space-y-10 pb-28">
+
+      <!-- ============================================================== -->
+      <!-- SECTION 0: HERO & RINGKASAN EKSEKUTIF                          -->
+      <!-- ============================================================== -->
+      <section id="sec-0" data-slide="0" class="spmi-section slide-fade">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-navy-light to-teal text-white p-6 sm:p-10 shadow-xl">
+          <div class="relative z-10 max-w-3xl space-y-5">
+            <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/10 border border-white/20 text-xs font-semibold tracking-wide text-amber-300">
+              <div class="w-9 h-9 rounded-full bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow">
+                <img
+                  src="https://yt3.googleusercontent.com/ytc/AIdro_lr41-j-lJ1SYemSIqSo41mZTuC0y4WwSMwxsC8z0JZ8g=s900-c-k-c0x00ffffff-no-rj"
+                  alt="Logo SMK IPTEK Al-Ikhwan"
+                  class="w-full h-full object-contain rounded-full"
+                  onerror="this.style.display='none';"
+                />
+              </div>
+              <span>SMK IPTEK AL-IKHWAN KARAWANG • NPSN 69857935</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Implementasi SPMI Berbasis Rapor Pendidikan 2025 & PBD
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              Sinergi Siklus Penjaminan Mutu Internal (<strong>PPEPP</strong>) dan Perencanaan Berbasis Data (<strong>Identifikasi – Refleksi – Benahi</strong>) sebagai rujukan penyusunan RKT, RKAS, serta Evaluasi Pengendalian Mutu berkelanjutan.
+            </p>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="button" onclick="navigateToSection(3)" class="px-5 py-2.5 rounded-xl bg-amber hover:bg-amber-600 text-white font-semibold text-sm shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-chart-line"></i>
+                Lihat Potret Rapor 2025
+              </button>
+              <button type="button" onclick="navigateToSection(7)" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project"></i>
+                Matriks Monev TA 2027/2028
+              </button>
+            </div>
+          </div>
+
+          <div class="hidden lg:block absolute -right-12 -bottom-16 w-72 h-72 rounded-full bg-teal-light/20 blur-2xl pointer-events-none"></div>
+          <div class="hidden lg:block absolute right-10 top-8 text-white/10 text-[140px] pointer-events-none">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+        </div>
+
+        <!-- Quick KPI Highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+              <span>Penyerapan Lulusan</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Baik</span>
+            </div>
+            <div class="mt-2 text-3xl font-extrabold text-navy">92,1%</div>
+            <p class="mt-1 text-xs text-emerald-600 font-medium">
+              <i class="fa-solid fa-arrow-trend-up mr-1"></i> Naik 1,30% dibanding 2024
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+              <span>Link & Match Dunia Kerja</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Peringkat Atas</span>
+            </div>
+            <div class="mt-2 text-3xl font-extrabold text-navy">64,56</div>
+            <p class="mt-1 text-xs text-slate-600 font-medium">
+              <i class="fa-solid fa-award text-amber mr-1"></i> Top 1–20% Provinsi Jawa Barat
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+              <span>Lonjakan Literasi & Numerasi</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Sedang</span>
+            </div>
+            <div class="mt-2 text-3xl font-extrabold text-teal">+40% / +26,7%</div>
+            <p class="mt-1 text-xs text-slate-600 font-medium">
+              Literasi 42,22% • Numerasi 51,11%
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+              <span>Prioritas Benahi Utama</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Kritis</span>
+            </div>
+            <div class="mt-2 text-3xl font-extrabold text-rose-600">0%</div>
+            <p class="mt-1 text-xs text-slate-600 font-medium">
+              Data Sertifikasi Kompetensi (Indikator A.6)
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 1: VISI & MISI SEKOLAH                                 -->
+      <!-- ============================================================== -->
+      <section id="sec-1" data-slide="1" class="spmi-section slide-fade space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white p-1 border border-slate-200 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+              <img
+                src="https://yt3.googleusercontent.com/ytc/AIdro_lr41-j-lJ1SYemSIqSo41mZTuC0y4WwSMwxsC8z0JZ8g=s900-c-k-c0x00ffffff-no-rj"
+                alt="Logo SMK IPTEK Al-Ikhwan"
+                class="w-full h-full object-contain rounded-xl"
+                onerror="this.style.display='none';"
+              />
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal">Tahap Penetapan Standar (Indikator D.3.1)</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Landasan Mutu: Visi & Misi SMK IPTEK Al-Ikhwan Karawang</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vision Banner -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border-l-8 border-amber shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-soft text-amber flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-eye"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber">Visi Satuan Pendidikan</span>
+              <blockquote class="mt-2 text-lg sm:text-xl font-bold text-navy leading-relaxed italic">
+                “Menghasilkan Lulusan SMK Yang Terampil Dalam Bidang Teknologi Dan Berakhlakul Karimah Yang Siap Berkiprah Dalam Dunia Kerja.”
+              </blockquote>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Mission Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onclick="toggleMissionDetail(this)" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal transition shadow-sm group">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal font-bold flex items-center justify-center group-hover:bg-teal group-hover:text-white transition">01</span>
+              <h3 class="font-bold text-navy text-base">Pembinaan Karakter & Keagamaan</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Memberikan pembinaan keagamaan yang dilakukan secara rutin untuk membentuk lulusan berakhlakul karimah.
+            </p>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-xs font-semibold text-teal flex items-center justify-between">
+              <span>Selaras Indikator A.3 (Karakter: Baik)</span>
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+
+          <div onclick="toggleMissionDetail(this)" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal transition shadow-sm group">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal font-bold flex items-center justify-center group-hover:bg-teal group-hover:text-white transition">02</span>
+              <h3 class="font-bold text-navy text-base">Kemitraan Industri & KTSM Honda</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Menjalin kerja sama erat dengan perusahaan/industri terkait serta mengaplikasikan <strong>Kurikulum Teknik Sepeda Motor Honda (KTSM Honda)</strong>.
+            </p>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-xs font-semibold text-teal flex items-center justify-between">
+              <span>Selaras Indikator D.17 (Link & Match: Baik)</span>
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+
+          <div onclick="toggleMissionDetail(this)" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal transition shadow-sm group">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal font-bold flex items-center justify-center group-hover:bg-teal group-hover:text-white transition">03</span>
+              <h3 class="font-bold text-navy text-base">Pembelajaran IPTEK & Pengembangan Diri</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Melaksanakan pembelajaran berbasis sains dan teknologi serta membekali pengetahuan dan keterampilan sebagai modal pengembangan diri berkelanjutan.
+            </p>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-xs font-semibold text-amber flex items-center justify-between">
+              <span>Fokus Benahi A.1, A.2 & D.1</span>
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+          </div>
+
+          <div onclick="toggleMissionDetail(this)" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal transition shadow-sm group">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal font-bold flex items-center justify-center group-hover:bg-teal group-hover:text-white transition">04</span>
+              <h3 class="font-bold text-navy text-base">Kesiapan Kerja & Persaingan Global</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Mendidik dan menyiapkan tenaga kerja tingkat menengah yang profesional, mengisi kebutuhan DUDIKA, dan siap menghadapi persaingan global.
+            </p>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-xs font-semibold text-teal flex items-center justify-between">
+              <span>Selaras Indikator A.4 (Serapan 92,1%)</span>
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+
+          <div onclick="toggleMissionDetail(this)" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal transition shadow-sm group md:col-span-2 lg:col-span-2">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal font-bold flex items-center justify-center group-hover:bg-teal group-hover:text-white transition">05</span>
+              <h3 class="font-bold text-navy text-base">Profesionalisme Guru & Kesejahteraan Warga Sekolah</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Meningkatkan kompetensi profesional pendidik dan tenaga kependidikan secara berkesinambungan serta menjamin kesejahteraan dan iklim aman bagi seluruh warga sekolah.
+            </p>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-xs font-semibold text-teal flex items-center justify-between">
+              <span>Selaras Indikator D.2 (Refleksi Guru: Baik) & D.4 (Keamanan: Baik)</span>
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 2: SINERGI SIKLUS PPEPP & ALUR PBD                     -->
+      <!-- ============================================================== -->
+      <section id="sec-2" data-slide="2" class="spmi-section slide-fade space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal">Arsitektur Tata Kelola Mutu</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Sinergi Siklus SPMI (PPEPP) dan Alur PBD (IRB)</h2>
+          <p class="text-sm text-slate-600 mt-1">Integrasi penjaminan mutu internal sekolah dengan mekanisme Perencanaan Berbasis Data Kemendikdasmen.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border-t-4 border-navy shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-navy text-xs font-bold">FASE 1 • IDENTIFIKASI</span>
+                <i class="fa-solid fa-magnifying-glass-chart text-2xl text-navy"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-extrabold text-navy">Pemetaan & Penetapan Standar</h3>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Menjadikan potret capaian <strong>Rapor Pendidikan 2025</strong> dan Visi-Misi SMK IPTEK Al-Ikhwan sebagai basis penetapan standar mutu sekolah.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Siklus SPMI: Penetapan</span>
+              <span class="text-navy">Rapor 2025</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border-t-4 border-teal shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-teal-soft text-teal text-xs font-bold">FASE 2 • REFLEKSI & BENAHI</span>
+                <i class="fa-solid fa-gears text-2xl text-teal"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-extrabold text-navy">Analisis Akar Masalah & RKT</h3>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Menetapkan akar masalah dari <em>Rekomendasi Prioritas PBD</em> menuju program kerja benahi (non-anggaran dan berbasis ARKAS) serta eksekusi di kelas/bengkel.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Siklus SPMI: Pelaksanaan</span>
+              <span class="text-teal">RKT & ARKAS</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border-t-4 border-amber shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-amber-soft text-amber text-xs font-bold">FASE 3 • PENGENDALIAN</span>
+                <i class="fa-solid fa-clipboard-check text-2xl text-amber"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-extrabold text-navy">Evaluasi & Audit Mutu Internal</h3>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Melaksanakan monitoring berkala (triwulan, semester, tahunan), tindakan korektif BKK/kurikulum, dan penetapan standar baru berkelanjutan.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Siklus SPMI: Evaluasi & Peningkatan</span>
+              <span class="text-amber">AMI & Monev</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 3: TAHAP 1 - PEMETAAN MUTU RAPOR 2025                  -->
+      <!-- ============================================================== -->
+      <section id="sec-3" data-slide="3" class="spmi-section slide-fade space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal">Tahap 1 • Identifikasi Data</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Pemetaan Mutu Rapor Pendidikan 2025</h2>
+            <p class="text-sm text-slate-600 mt-1">Potret capaian utama SMK IPTEK Al-Ikhwan beserta tren perbandingan terhadap tahun 2024.</p>
+          </div>
+
+          <!-- Filter Buttons for Table -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="filterRaporTable('ALL')" id="filter-ALL" class="rapor-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy text-white transition">Semua (10)</button>
+            <button type="button" onclick="filterRaporTable('Baik')" id="filter-Baik" class="rapor-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Baik (5)</button>
+            <button type="button" onclick="filterRaporTable('Sedang')" id="filter-Sedang" class="rapor-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Sedang (3)</button>
+            <button type="button" onclick="filterRaporTable('Kurang')" id="filter-Kurang" class="rapor-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Kurang (2)</button>
+          </div>
+        </div>
+
+        <!-- Featured Graduate Absorption Breakdown Card -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                <i class="fa-solid fa-star"></i> KEUNGGULAN UTAMA • INDIKATOR A.4 (KATEGORI BAIK)
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-navy">92,1% Penyerapan Lulusan SMK</h3>
+              <p class="text-sm text-slate-600">
+                Peringkat menengah atas (21–40%) tingkat Provinsi Jawa Barat dengan tingkat keselarasan bidang kerja mencapai <strong>97,06%</strong> (Top 1–20% Nasional & Provinsi).
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 flex-1">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+                <div class="text-xs font-semibold text-slate-500">Bekerja</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-navy mt-1">52,63%</div>
+                <div class="text-[11px] text-amber-600 font-medium mt-0.5">Turun 24,38%</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-teal-soft/60 border border-teal/20 text-center">
+                <div class="text-xs font-semibold text-teal">Berwirausaha</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-teal mt-1">36,84%</div>
+                <div class="text-[11px] text-emerald-700 font-medium mt-0.5">Naik 26,50%</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+                <div class="text-xs font-semibold text-slate-500">Melanjutkan Studi</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-navy mt-1">2,63%</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-0.5">Turun 0,82%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="raporSearchInput" onkeyup="renderRaporTable()" placeholder="Cari indikator (misal: Literasi, Link & Match, Gender)..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-teal" />
+            </div>
+            <span class="text-xs text-slate-500">Sumber: Rapor Pendidikan & PBD SMK IPTEK Al-Ikhwan 2025</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Indikator Mutu</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4">Capaian / Skor 2025</th>
+                  <th class="py-3.5 px-4">Tren vs 2024</th>
+                  <th class="py-3.5 px-4">Peringkat Provinsi</th>
+                </tr>
+              </thead>
+              <tbody id="raporTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4 Critical Points -->
+        <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200/80">
+          <h3 class="text-base font-extrabold text-rose-900 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            Empat Titik Kritis Pemetaan Mutu 2025 (Wajib Intervensi RKT)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+            <div class="bg-white rounded-xl p-4 border border-rose-100 shadow-xs">
+              <div class="text-2xl font-extrabold text-rose-600">0%</div>
+              <div class="text-xs font-bold text-navy mt-1">Sertifikasi Kompetensi (A.6.1)</div>
+              <p class="text-xs text-slate-500 mt-1">Turun 32,47 poin pada komposit A.6; perlu sinkronisasi UKK & Tracer Study.</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-rose-100 shadow-xs">
+              <div class="text-2xl font-extrabold text-amber-600">7,13 Bln</div>
+              <div class="text-xs font-bold text-navy mt-1">Masa Tunggu Kerja (A.4.5)</div>
+              <p class="text-xs text-slate-500 mt-1">Bertambah 2,31 bulan dari tahun lalu (4,82 bulan).</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-rose-100 shadow-xs">
+              <div class="text-2xl font-extrabold text-rose-600">7,94%</div>
+              <div class="text-xs font-bold text-navy mt-1">Belanja Peningkatan Mutu (E.2)</div>
+              <p class="text-xs text-slate-500 mt-1">Proporsi belanja mutu GTK (2,14%) & pembelajaran (5,79%) masih rendah.</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-rose-100 shadow-xs">
+              <div class="text-2xl font-extrabold text-rose-600">55,27</div>
+              <div class="text-xs font-bold text-navy mt-1">Iklim Kesetaraan Gender (D.6)</div>
+              <p class="text-xs text-slate-500 mt-1">Turun 5,73 poin; belum adanya kebijakan kesetaraan gender (E.5.5).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 4: TAHAP 2 - REFLEKSI AKAR MASALAH                     -->
+      <!-- ============================================================== -->
+      <section id="sec-4" data-slide="4" class="spmi-section slide-fade space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal">Tahap 2 • Refleksi PBD</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Analisis Akar Masalah Prioritas Perbaikan</h2>
+          <p class="text-sm text-slate-600 mt-1">Berdasarkan lembar <em>Rekomendasi Prioritas PBD 2025</em> untuk menentukan fokus benahi paling berdampak.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-teal-soft text-teal text-xs font-bold">PRIORITAS 1 • LITNUM (A.1 & A.2)</span>
+              <span class="text-xs font-semibold text-slate-400">Level 1 & 2</span>
+            </div>
+            <h3 class="text-lg font-bold text-navy">Literasi Membaca & Numerasi Dasar</h3>
+            <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+              <li><strong>A.1.2 Kompetensi Teks Sastra (54,24):</strong> Peringkat bawah provinsi; kurangnya variasi bahan bacaan nonteks/sastra.</li>
+              <li><strong>A.2.1 Domain Bilangan (49,00) & A.2.5 L1 (45,26):</strong> Penguasaan fakta dan prosedur bilangan dasar perlu diperkuat.</li>
+              <li><strong>E.6 Ketersediaan Buku:</strong> Data ketersediaan buku teks/nonteks belum terisi di Dapodik.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-teal-soft text-teal text-xs font-bold">PRIORITAS 2 • PEMBELAJARAN (D.1)</span>
+              <span class="text-xs font-semibold text-slate-400">Proses Kelas</span>
+            </div>
+            <h3 class="text-lg font-bold text-navy">Metode Pembelajaran & Refleksi Guru</h3>
+            <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+              <li><strong>D.1.3 Metode Pembelajaran (57,62):</strong> Aktivasi kognitif dan instruksi interaktif literasi-numerasi belum merata di semua kelas.</li>
+              <li><strong>D.3.3 Dukungan Refleksi Guru (55,91):</strong> Perlu penguatan sistem pendampingan dan diseminasi praktik baik antar guru.</li>
+              <li><strong>C.3 Pelatihan PTK:</strong> Perlu optimalisasi partisipasi pelatihan terstruktur melalui Ruang GTK.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-amber-soft text-amber text-xs font-bold">PRIORITAS 3 • KEBEKERJAAN SMK</span>
+              <span class="text-xs font-semibold text-slate-400">A.4, A.6 & D.17</span>
+            </div>
+            <h3 class="text-lg font-bold text-navy">Sertifikasi Keahlian & Praktisi Industri</h3>
+            <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+              <li><strong>A.6.1 Lulusan Bersertifikat (0%):</strong> Belum tercatatnya bukti sertifikasi kompetensi lulusan pada instrumen Tracer Study.</li>
+              <li><strong>D.17.8 Praktisi Dunia Kerja Mengajar (53,81):</strong> Turun 12,19 poin dibanding tahun 2024; perlu jadwal guru tamu rutin.</li>
+              <li><strong>E.1.1 Partisipasi Orang Tua (61,62):</strong> Perlu pelibatan orang tua dalam pendampingan karier siswa.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">PRIORITAS 4 • IKLIM & ANGGARAN</span>
+              <span class="text-xs font-semibold text-slate-400">D.6, D.18 & E.2</span>
+            </div>
+            <h3 class="text-lg font-bold text-navy">Kesetaraan Gender, Mitigasi & Porsi Mutu BOS</h3>
+            <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+              <li><strong>D.6 & E.5.5 Kesetaraan Gender (55,27):</strong> Belum adanya kebijakan eksplisit kesetaraan hak belajar laki-laki dan perempuan.</li>
+              <li><strong>D.18.2 Manajemen Penanggulangan Bencana (51,55):</strong> Belum ada SOP/kebijakan terintegrasi kesiapsiagaan bencana.</li>
+              <li><strong>E.2 Proporsi Belanja Mutu (7,94%):</strong> Alokasi BOS untuk peningkatan mutu pembelajaran dan PTK masih rendah.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 5: TAHAP 3 & 4 - STRATEGI BENAHI RKT & PELAKSANAAN     -->
+      <!-- ============================================================== -->
+      <section id="sec-5" data-slide="5" class="spmi-section slide-fade space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal">Tahap 3 & 4 • Benahi & Pelaksanaan</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Strategi Benahi dalam RKT, ARKAS & Pelaksanaan</h2>
+            <p class="text-sm text-slate-600 mt-1">Pemisahan program benahi tanpa biaya (penguatan budaya) dan program berbasis anggaran BOS/ARKAS.</p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-200/80 p-1">
+            <button type="button" onclick="switchBenahiTab('all')" id="tabBenahi-all" class="benahi-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-navy shadow-xs">Semua Program</button>
+            <button type="button" onclick="switchBenahiTab('non')" id="tabBenahi-non" class="benahi-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Non-Anggaran</button>
+            <button type="button" onclick="switchBenahiTab('arkas')" id="tabBenahi-arkas" class="benahi-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Berbasis ARKAS</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div id="cardBenahiNon" class="bg-white rounded-2xl p-6 border-t-4 border-teal shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+                <i class="fa-solid fa-people-group text-teal"></i>
+                Kegiatan Benahi Non-Anggaran
+              </h3>
+              <span class="px-2.5 py-1 rounded-full bg-teal-soft text-teal text-xs font-bold">Budaya & Kebijakan</span>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-navy">1. Aktivasi Komunitas Belajar (Kombel) Sekolah</div>
+                <p class="text-slate-600 text-xs mt-1">Refleksi mingguan praktik mengajar guru dan diseminasi hasil magang industri.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-navy">2. Bedah Mandiri Modul Ruang GTK</div>
+                <p class="text-slate-600 text-xs mt-1">Penguatan kompetensi literasi teks sastra, domain bilangan, dan metode interaktif.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-navy">3. Kebijakan Sekolah Ramah Gender & Disiplin Positif</div>
+                <p class="text-slate-600 text-xs mt-1">Penyusunan SK/SOP pencegahan perundungan, kesetaraan gender, dan kesiapsiagaan bencana.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-navy">4. Sinergi BKK, Komite & Orang Tua</div>
+                <p class="text-slate-600 text-xs mt-1">Optimalisasi pendataan Tracer Study, pemetaan karier siswa, dan kemitraan DUDIKA.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="cardBenahiArkas" class="bg-white rounded-2xl p-6 border-t-4 border-amber shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-amber"></i>
+                Kegiatan Berbasis Anggaran (ARKAS)
+              </h3>
+              <span class="px-2.5 py-1 rounded-full bg-amber-soft text-amber text-xs font-bold">BOS Reguler & SIPLah</span>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-amber-soft/30 border border-amber-200/60">
+                <div class="font-bold text-navy">1. Praktisi Dunia Kerja Mengajar (Guru Tamu)</div>
+                <p class="text-slate-600 text-xs mt-1">Menghadirkan instruktur industri (termasuk mitra KTSM Honda) pada seluruh konsentrasi keahlian.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-soft/30 border border-amber-200/60">
+                <div class="font-bold text-navy">2. Magang Guru Kejuruan di Industri</div>
+                <p class="text-slate-600 text-xs mt-1">Pembaruan standar kompetensi keahlian PTK selaras teknologi industri terkini.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-soft/30 border border-amber-200/60">
+                <div class="font-bold text-navy">3. Penyelenggaraan UKK & Sertifikasi Keahlian</div>
+                <p class="text-slate-600 text-xs mt-1">Memastikan seluruh peserta didik kelas XII mengikuti uji kompetensi dan memperoleh sertifikat.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-soft/30 border border-amber-200/60">
+                <div class="font-bold text-navy">4. Pengadaan Buku Nonteks & Pemutakhiran Dapodik</div>
+                <p class="text-slate-600 text-xs mt-1">Pemberdayaan perpustakaan sekolah melalui SIPLah serta pengisian lengkap data buku E.6.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tahap 4 Execution Pillars -->
+        <div class="bg-navy text-white rounded-2xl p-6 shadow-md">
+          <h3 class="text-base font-bold text-amber-400 uppercase tracking-wider mb-4">Tahap 4 • Tiga Pilar Pelaksanaan Pemenuhan Mutu</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-navy-light/80 rounded-xl p-4 border border-slate-700">
+              <div class="font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-sitemap text-teal-light"></i> Aktivasi TPMPS
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Pembagian peran jelas lintas Kepala Sekolah, Wakasek Kurikulum, Humas/Hubin, Kesiswaan, Sarpras, Kaprog, dan BKK.
+              </p>
+            </div>
+            <div class="bg-navy-light/80 rounded-xl p-4 border border-slate-700">
+              <div class="font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-amber-400"></i> Integrasi KSP & ARKAS
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Penyelarasan modul ajar berbasis literasi-numerasi ke dalam Kurikulum Satuan Pendidikan serta realisasi belanja SIPLah.
+              </p>
+            </div>
+            <div class="bg-navy-light/80 rounded-xl p-4 border border-slate-700">
+              <div class="font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chalkboard-user text-teal-light"></i> Supervisi Klinis & TeFa
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Supervisi pembelajaran oleh Kepala Sekolah berfokus pada instruksi adaptif (D.1.3) dan kualitas Teaching Factory (D.17.2).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 6: TAHAP 5 - EVALUASI, AMI & PENGENDALIAN MUTU         -->
+      <!-- ============================================================== -->
+      <section id="sec-6" data-slide="6" class="spmi-section slide-fade space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal">Tahap 5 • Siklus Evaluasi & Pengendalian</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Siklus Evaluasi, Audit Mutu Internal & Tindak Lanjut</h2>
+          <p class="text-sm text-slate-600 mt-1">Mekanisme kontrol berkala untuk mencegah penyimpangan target RKT dan meningkatkan standar mutu sekolah.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-bold">01 • BULANAN / TRIWULAN</span>
+            <h3 class="mt-4 text-lg font-bold text-navy">Monitoring Program Berjalan</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Pengecekan rutin keterlaksanaan diskusi Kombel mingguan, realisasi jadwal guru tamu industri, dan serapan anggaran peningkatan mutu (target E.2 naik di atas 10%).
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <span class="px-3 py-1 rounded-full bg-teal text-white text-xs font-bold">02 • SEMESTERAN</span>
+            <h3 class="mt-4 text-lg font-bold text-navy">Evaluasi Capaian & Validasi Data</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Analisis hasil asesmen diagnostik/sumatif literasi-numerasi peserta didik, progres persiapan UKK, serta audit kelengkapan input buku di Dapodik.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <span class="px-3 py-1 rounded-full bg-amber text-white text-xs font-bold">03 • TAHUNAN</span>
+            <h3 class="mt-4 text-lg font-bold text-navy">Audit Mutu & Tracer Study</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Evaluasi menyeluruh ANBK, Survei Lingkungan Belajar (Sulingjar), pelaporan 100% lulusan bersertifikat UKK, dan pemantauan masa tunggu kerja lulusan.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-extrabold text-navy mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-teal"></i>
+            Empat Langkah Tindak Lanjut Pengendalian Mutu
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <i class="fa-solid fa-circle-check text-teal text-lg mt-0.5"></i>
+              <div>
+                <div class="font-bold text-sm text-navy">Tindakan Korektif BKK</div>
+                <p class="text-xs text-slate-600 mt-1">Jemput bola rekrutmen ke mitra DUDIKA untuk memangkas masa tunggu kerja lulusan dari 7,13 bulan menjadi di bawah 4 bulan.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <i class="fa-solid fa-circle-check text-teal text-lg mt-0.5"></i>
+              <div>
+                <div class="font-bold text-sm text-navy">Validasi Data Sertifikasi (A.6)</div>
+                <p class="text-xs text-slate-600 mt-1">Memastikan seluruh alumni peserta UKK/LSP mengunggah bukti sertifikat keahlian pada pendataan Tracer Study.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <i class="fa-solid fa-circle-check text-teal text-lg mt-0.5"></i>
+              <div>
+                <div class="font-bold text-sm text-navy">Pengawalan Alokasi Mutu BOS</div>
+                <p class="text-xs text-slate-600 mt-1">Mengawal porsi belanja pengembangan PTK dan sarana pembelajaran pada ARKAS agar meningkat signifikan di atas 10%.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <i class="fa-solid fa-circle-check text-teal text-lg mt-0.5"></i>
+              <div>
+                <div class="font-bold text-sm text-navy">Pembakuan SOP Indikator Unggul</div>
+                <p class="text-xs text-slate-600 mt-1">Membakukan SOP budaya kerja, pembinaan karakter, dan iklim keamanan sekolah yang sudah berpredikat Baik.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 7: MINDMAP & MATRIKS MONEV TA 2027/2028                -->
+      <!-- ============================================================== -->
+      <section id="sec-7" data-slide="7" class="spmi-section slide-fade space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white p-1 border border-slate-200 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  src="https://yt3.googleusercontent.com/ytc/AIdro_lr41-j-lJ1SYemSIqSo41mZTuC0y4WwSMwxsC8z0JZ8g=s900-c-k-c0x00ffffff-no-rj"
+                  alt="Logo SMK IPTEK Al-Ikhwan"
+                  class="w-full h-full object-contain rounded-xl"
+                  onerror="this.style.display='none';"
+                />
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy text-amber-400 text-xs font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-award"></i> Sistem Penjaminan Mutu Internal (SPMI) • TA 2027/2028
+                </span>
+                <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">
+                  MATRIKS IMPLEMENTASI & MONEV SPMI
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  Rincian Kegiatan, Target, Jadwal, Penanggung Jawab (PJ), dan Instrumen Monitoring-Evaluasi (Program Literasi, Numerasi & Pembelajaran)
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Filter & Readiness Tracker -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="px-3.5 py-2 rounded-xl bg-teal-soft border border-teal/20 text-xs font-bold text-teal flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Status Output: <span id="monevScoreText">0 / 4 Selesai</span></span>
+              </div>
+              <button type="button" onclick="resetMonevChecklist()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Reset Checklist
+              </button>
+            </div>
+          </div>
+
+          <!-- Mindmap Hub-and-Spoke Layout -->
+          <div class="mt-8 relative">
+            <div class="flex justify-center mb-6 lg:mb-8">
+              <div class="relative z-10 w-full max-w-md rounded-3xl bg-gradient-to-br from-navy via-navy-light to-teal text-white p-5 text-center shadow-xl ring-4 ring-amber/30">
+                <div class="w-12 h-12 mx-auto rounded-full bg-white p-0.5 flex items-center justify-center mb-2 shadow-md overflow-hidden ring-2 ring-amber-400">
+                  <img
+                    src="https://yt3.googleusercontent.com/ytc/AIdro_lr41-j-lJ1SYemSIqSo41mZTuC0y4WwSMwxsC8z0JZ8g=s900-c-k-c0x00ffffff-no-rj"
+                    alt="Logo SMK IPTEK Al-Ikhwan"
+                    class="w-full h-full object-contain rounded-full"
+                    onerror="this.style.display='none';"
+                  />
+                </div>
+                <div class="text-xs font-bold uppercase tracking-widest text-amber-300">Pusat Kendali Mutu</div>
+                <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">MUTU LITNUM & PEMBELAJARAN (SPMI 2027)</h3>
+                <p class="text-xs text-slate-200 mt-1">SMK IPTEK AL-IKHWAN KARAWANG</p>
+              </div>
+            </div>
+
+            <!-- 4 Quadrant Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- QUADRANT 1 -->
+              <div class="rounded-2xl border-2 border-navy/20 bg-slate-50/70 p-5 sm:p-6 hover:border-navy transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                    <span class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                      <i class="fa-solid fa-bullseye text-amber-400"></i> 1. PENYUSUNAN INDIKATOR & TARGET MUTU
+                    </span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-navy bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                      <input type="checkbox" class="monev-check accent-teal w-4 h-4" onchange="updateMonevProgress()" />
+                      <span>Tercapai</span>
+                    </label>
+                  </div>
+                  <dl class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-file-pen text-teal w-4"></i> Kegiatan:</dt>
+                      <dd class="col-span-8 text-slate-700">Lokakarya penetapan indikator litnum & pembelajaran berbasis Rapor Pendidikan.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-crosshairs text-amber w-4"></i> Target:</dt>
+                      <dd class="col-span-8 text-slate-700 font-medium">100% indikator & target operasional terdefinisi.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-regular fa-calendar text-teal w-4"></i> Jadwal:</dt>
+                      <dd class="col-span-8"><span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy font-bold text-xs">Minggu I – II Juli 2027</span></dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-teal w-4"></i> PJ:</dt>
+                      <dd class="col-span-8 text-slate-700">Wakasek Kurikulum & TPMPS.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list text-teal w-4"></i> Instrumen:</dt>
+                      <dd class="col-span-8 text-slate-700">Lembar Verifikasi Indikator & Berita Acara Pleno.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-500 uppercase">Hasil / Output:</span>
+                  <span class="font-extrabold text-navy bg-white px-3 py-1 rounded-lg border border-slate-200">Matriks Indikator & Target Mutu Litnum</span>
+                </div>
+              </div>
+
+              <!-- QUADRANT 2 -->
+              <div class="rounded-2xl border-2 border-teal/25 bg-teal-soft/30 p-5 sm:p-6 hover:border-teal transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-teal/15">
+                    <span class="px-3 py-1.5 rounded-xl bg-teal text-white text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                      <i class="fa-solid fa-calendar-check text-amber-300"></i> 2. JADWAL & TIM PELAKSANA (PJ)
+                    </span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-teal bg-white px-2.5 py-1 rounded-lg border border-teal/20">
+                      <input type="checkbox" class="monev-check accent-teal w-4 h-4" onchange="updateMonevProgress()" />
+                      <span>Tercapai</span>
+                    </label>
+                  </div>
+                  <dl class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-file-pen text-teal w-4"></i> Kegiatan:</dt>
+                      <dd class="col-span-8 text-slate-700">Pembentukan Tim Litnum, penugasan PJ modul, sinkronisasi Kalender Akademik 2027/2028.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-crosshairs text-amber w-4"></i> Target:</dt>
+                      <dd class="col-span-8 text-slate-700 font-medium">SK Tim Kerja diterbitkan & timeline 1 tahun terintegrasi.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-regular fa-calendar text-teal w-4"></i> Jadwal:</dt>
+                      <dd class="col-span-8"><span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-bold text-xs">Minggu III Juli 2027</span></dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-teal w-4"></i> PJ:</dt>
+                      <dd class="col-span-8 text-slate-700">Kepala Sekolah & Kaprog / TPMPS.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list text-teal w-4"></i> Instrumen:</dt>
+                      <dd class="col-span-8 text-slate-700">Logbook Aktivitas & Check-sheet Progress.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="mt-4 pt-3 border-t border-teal/15 flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-500 uppercase">Hasil / Output:</span>
+                  <span class="font-extrabold text-teal bg-white px-3 py-1 rounded-lg border border-teal/20">SK Tim, Jadwal Tahunan & Pembagian Peran</span>
+                </div>
+              </div>
+
+              <!-- QUADRANT 3 -->
+              <div class="rounded-2xl border-2 border-amber/30 bg-amber-soft/25 p-5 sm:p-6 hover:border-amber transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-amber/20">
+                    <span class="px-3 py-1.5 rounded-xl bg-amber text-white text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                      <i class="fa-solid fa-book-open-reader text-white"></i> 3. PROGRAM UTAMA LITNUM & PEMBELAJARAN
+                    </span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-amber-800 bg-white px-2.5 py-1 rounded-lg border border-amber/30">
+                      <input type="checkbox" class="monev-check accent-teal w-4 h-4" onchange="updateMonevProgress()" />
+                      <span>Tercapai</span>
+                    </label>
+                  </div>
+                  <dl class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-file-pen text-amber w-4"></i> Kegiatan:</dt>
+                      <dd class="col-span-8 text-slate-700">Aktivasi Kombel mingguan, pengadaan buku nonteks, pelatihan metode interaktif, integrasi modul ajar.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-crosshairs text-amber w-4"></i> Target:</dt>
+                      <dd class="col-span-8 text-slate-700 font-medium">Peningkatan nilai literasi (A.1) & numerasi (A.2), 100% guru menerapkan pembelajaran interaktif.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-regular fa-calendar text-amber w-4"></i> Jadwal:</dt>
+                      <dd class="col-span-8"><span class="px-2 py-0.5 rounded-md bg-amber/20 text-amber-900 font-bold text-xs">Agustus 2027 – Juni 2028 (Berkala)</span></dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-amber w-4"></i> PJ:</dt>
+                      <dd class="col-span-8 text-slate-700">Koordinator Litnum & Ketua Komunitas Belajar.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list text-amber w-4"></i> Instrumen:</dt>
+                      <dd class="col-span-8 text-slate-700">Rubrik Observasi Kelas & Kuesioner Respon Siswa.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="mt-4 pt-3 border-t border-amber/20 flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-500 uppercase">Hasil / Output:</span>
+                  <span class="font-extrabold text-amber-900 bg-white px-3 py-1 rounded-lg border border-amber/30">Rencana Aksi Pembelajaran & Bahan Ajar</span>
+                </div>
+              </div>
+
+              <!-- QUADRANT 4 -->
+              <div class="rounded-2xl border-2 border-emerald-600/25 bg-emerald-50/40 p-5 sm:p-6 hover:border-emerald-600 transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-emerald-600/15">
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                      <i class="fa-solid fa-chart-pie text-amber-300"></i> 4. EVALUASI & INSTRUMEN MONEV
+                    </span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-800 bg-white px-2.5 py-1 rounded-lg border border-emerald-600/20">
+                      <input type="checkbox" class="monev-check accent-teal w-4 h-4" onchange="updateMonevProgress()" />
+                      <span>Tercapai</span>
+                    </label>
+                  </div>
+                  <dl class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-file-pen text-emerald-700 w-4"></i> Kegiatan:</dt>
+                      <dd class="col-span-8 text-slate-700">Penyusunan instrumen, audit mutu internal (AMI) berkala, evaluasi hasil belajar & pengolahan data.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-crosshairs text-amber w-4"></i> Target:</dt>
+                      <dd class="col-span-8 text-slate-700 font-medium">Monev 4x setahun (Triwulanan) & tindak lanjut cepat berbasis data.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-regular fa-calendar text-emerald-700 w-4"></i> Jadwal:</dt>
+                      <dd class="col-span-8"><span class="px-2 py-0.5 rounded-md bg-emerald-700/15 text-emerald-900 font-bold text-xs">Setiap Akhir Triwulan (Okt 2027, Des 2027, Mar 2028, Jun 2028)</span></dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-emerald-700 w-4"></i> PJ:</dt>
+                      <dd class="col-span-8 text-slate-700">Wakasek Mutu / TPMPS & Pengawas Sekolah.</dd>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <dt class="col-span-4 font-bold text-navy flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list text-emerald-700 w-4"></i> Instrumen:</dt>
+                      <dd class="col-span-8 text-slate-700">Kuesioner AMI, Dashboard Capaian & Lembar Rekomendasi.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="mt-4 pt-3 border-t border-emerald-600/15 flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-500 uppercase">Hasil / Output:</span>
+                  <span class="font-extrabold text-emerald-900 bg-white px-3 py-1 rounded-lg border border-emerald-600/20">Dokumen Matriks Komprehensif & Laporan Monev</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Flow Banner: Hasil Akhir / Output Utama -->
+          <div class="mt-8 rounded-2xl bg-navy text-white p-4 sm:p-5 shadow-md">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-flag-checkered"></i> HASIL AKHIR / OUTPUT UTAMA SIKLUS SPMI TA 2027/2028:
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="px-3 py-1.5 rounded-xl bg-navy-light border border-slate-600">Matriks Indikator & Target</span>
+              <i class="fa-solid fa-arrow-right text-amber-400"></i>
+              <span class="px-3 py-1.5 rounded-xl bg-navy-light border border-slate-600">SK & Pembagian PJ</span>
+              <i class="fa-solid fa-arrow-right text-amber-400"></i>
+              <span class="px-3 py-1.5 rounded-xl bg-navy-light border border-slate-600">Jadwal & Timeline 2027/2028</span>
+              <i class="fa-solid fa-arrow-right text-amber-400"></i>
+              <span class="px-3 py-1.5 rounded-xl bg-navy-light border border-slate-600">Instrumen Monev & Rubrik</span>
+              <i class="fa-solid fa-arrow-right text-amber-400"></i>
+              <span class="px-3 py-1.5 rounded-xl bg-teal text-white border border-teal-light">Dokumen Evaluasi & Rekomendasi</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FLOATING SLIDE DECK NAVIGATION BAR (Visible only in Slide Deck Mode) -->
+  <div id="slideControlsBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4">
+    <button type="button" onclick="changeSlide(-1)" id="btnPrevSlide" class="px-3 py-1.5 rounded-xl bg-navy-light hover:bg-teal text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5">
+      <i class="fa-solid fa-chevron-left"></i>
+      <span>Sebelumnya</span>
+    </button>
+    <div class="text-xs sm:text-sm font-bold tracking-wide px-2">
+      Slide <span id="currentSlideNum" class="text-amber-400">1</span> / 8
+    </div>
+    <button type="button" onclick="changeSlide(1)" id="btnNextSlide" class="px-3 py-1.5 rounded-xl bg-teal hover:bg-teal-light text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5">
+      <span>Selanjutnya</span>
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <p class="font-semibold text-navy">SMK IPTEK AL-IKHWAN KARAWANG (NPSN: 69857935)</p>
+    <p class="mt-1">Sistem Penjaminan Mutu Internal (SPMI) Berbasis Rapor Pendidikan 2025 & Perencanaan Berbasis Data (PBD)</p>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const raporData = [
+      { code: 'A.1', name: 'Kemampuan Literasi', category: 'Sedang', score: '42,22% (Skor 59,97)', trend: 'Naik 40,00%', trendType: 'up', rank: 'Bawah (81–100%)' },
+      { code: 'A.2', name: 'Kemampuan Numerasi', category: 'Sedang', score: '51,11% (Skor 53,70)', trend: 'Naik 26,67%', trendType: 'up', rank: 'Menengah Bawah (61–80%)' },
+      { code: 'A.3', name: 'Karakter Peserta Didik', category: 'Baik', score: 'Skor 54,90', trend: 'Naik 7,50', trendType: 'up', rank: 'Menengah (41–60%)' },
+      { code: 'A.4', name: 'Penyerapan Lulusan SMK', category: 'Baik', score: '92,10% Terserap', trend: 'Naik 1,30%', trendType: 'up', rank: 'Menengah Atas (21–40%)' },
+      { code: 'A.6', name: 'Kompetensi Lulusan SMK (Sertifikasi)', category: 'Kurang', score: 'Skor 0 (0%)', trend: 'Turun 32,47', trendType: 'down', rank: 'Menengah Bawah (61–80%)' },
+      { code: 'D.1', name: 'Kualitas Pembelajaran', category: 'Sedang', score: 'Skor 60,14', trend: 'Naik 3,14', trendType: 'up', rank: 'Menengah Atas (21–40%)' },
+      { code: 'D.4', name: 'Iklim Keamanan Satuan Pendidikan', category: 'Baik', score: 'Skor 65,93', trend: 'Naik 13,93', trendType: 'up', rank: 'Menengah Bawah (61–80%)' },
+      { code: 'D.6', name: 'Iklim Kesetaraan Gender', category: 'Kurang', score: 'Skor 55,27', trend: 'Turun 5,73', trendType: 'down', rank: 'Menengah Bawah (61–80%)' },
+      { code: 'D.8', name: 'Iklim Kebinekaan', category: 'Baik', score: 'Skor 62,52', trend: 'Turun 0,48', trendType: 'down', rank: 'Menengah (41–60%)' },
+      { code: 'D.17', name: 'Link and Match dengan Dunia Kerja', category: 'Baik', score: 'Skor 64,56', trend: 'Turun 2,44', trendType: 'down', rank: 'Atas (1–20%)' },
+    ];
+
+    let activeRaporFilter = 'ALL';
+    let viewMode = 'dashboard';
+    let currentSlideIdx = 0;
+    const totalSlides = 8;
+
+    function renderRaporTable() {
+      const tbody = document.getElementById('raporTableBody');
+      const searchInput = document.getElementById('raporSearchInput');
+      if (!tbody) return;
+
+      const searchVal = (searchInput ? searchInput.value : '').toLowerCase();
+      tbody.innerHTML = '';
+
+      const filtered = raporData.filter((item) => {
+        const matchCat = activeRaporFilter === 'ALL' || item.category === activeRaporFilter;
+        const matchText =
+          item.name.toLowerCase().includes(searchVal) ||
+          item.code.toLowerCase().includes(searchVal) ||
+          item.rank.toLowerCase().includes(searchVal);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-400 text-sm">Tidak ada indikator yang sesuai pencarian.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        let badgeClass = 'bg-emerald-100 text-emerald-800';
+        if (item.category === 'Sedang') badgeClass = 'bg-amber-100 text-amber-800';
+        if (item.category === 'Kurang') badgeClass = 'bg-rose-100 text-rose-800';
+
+        const trendIcon =
+          item.trendType === 'up'
+            ? '<i class="fa-solid fa-arrow-trend-up text-emerald-600 mr-1"></i>'
+            : '<i class="fa-solid fa-arrow-trend-down text-rose-600 mr-1"></i>';
+        const trendColor = item.trendType === 'up' ? 'text-emerald-700' : 'text-rose-700';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/90 transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-semibold text-navy">
+            <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-bold mr-2">${item.code}</span>
+            ${item.name}
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${item.category}</span>
+          </td>
+          <td class="py-3.5 px-4 font-bold text-slate-800">${item.score}</td>
+          <td class="py-3.5 px-4 font-semibold ${trendColor}">${trendIcon}${item.trend}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-600 font-medium">${item.rank}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterRaporTable(cat) {
+      activeRaporFilter = cat;
+      document.querySelectorAll('.rapor-filter').forEach((btn) => {
+        btn.classList.remove('bg-navy', 'text-white');
+        btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById(`filter-${cat}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+        activeBtn.classList.add('bg-navy', 'text-white');
+      }
+      renderRaporTable();
+    }
+
+    function toggleMissionDetail(el) {
+      el.classList.toggle('ring-2');
+      el.classList.toggle('ring-teal');
+    }
+
+    function switchBenahiTab(mode) {
+      const cardNon = document.getElementById('cardBenahiNon');
+      const cardArkas = document.getElementById('cardBenahiArkas');
+
+      document.querySelectorAll('.benahi-tab').forEach((btn) => {
+        btn.classList.remove('bg-white', 'text-navy', 'shadow-xs');
+        btn.classList.add('text-slate-600');
+      });
+      const activeTab = document.getElementById(`tabBenahi-${mode}`);
+      if (activeTab) {
+        activeTab.classList.add('bg-white', 'text-navy', 'shadow-xs');
+        activeTab.classList.remove('text-slate-600');
+      }
+
+      if (!cardNon || !cardArkas) return;
+
+      if (mode === 'all') {
+        cardNon.classList.remove('hidden', 'lg:col-span-2');
+        cardArkas.classList.remove('hidden', 'lg:col-span-2');
+      } else if (mode === 'non') {
+        cardNon.classList.remove('hidden');
+        cardNon.classList.add('lg:col-span-2');
+        cardArkas.classList.add('hidden');
+      } else if (mode === 'arkas') {
+        cardArkas.classList.remove('hidden');
+        cardArkas.classList.add('lg:col-span-2');
+        cardNon.classList.add('hidden');
+      }
+    }
+
+    function updateMonevProgress() {
+      const checks = document.querySelectorAll('.monev-check');
+      let checkedCount = 0;
+      checks.forEach((c) => {
+        if (c.checked) checkedCount++;
+      });
+      const pct = checks.length > 0 ? Math.round((checkedCount / checks.length) * 100) : 0;
+
+      const scoreTextEl = document.getElementById('monevScoreText');
+      if (scoreTextEl) {
+        scoreTextEl.textContent = `${checkedCount} / ${checks.length} Selesai`;
+      }
+
+      const pctEl = document.getElementById('sidebarChecklistPct');
+      if (pctEl) {
+        pctEl.textContent = `${pct}%`;
+      }
+    }
+
+    function resetMonevChecklist() {
+      document.querySelectorAll('.monev-check').forEach((c) => {
+        c.checked = false;
+      });
+      updateMonevProgress();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnDash = document.getElementById('btnModeDashboard');
+      const btnSlide = document.getElementById('btnModeSlide');
+      const slideControls = document.getElementById('slideControlsBar');
+      const progressWrap = document.getElementById('slideProgressWrapper');
+      const sections = document.querySelectorAll('.spmi-section');
+
+      if (mode === 'slide') {
+        btnSlide.classList.add('bg-teal', 'text-white', 'shadow');
+        btnSlide.classList.remove('text-slate-300');
+        btnDash.classList.remove('bg-teal', 'text-white', 'shadow');
+        btnDash.classList.add('text-slate-300');
+
+        slideControls.classList.remove('hidden');
+        progressWrap.classList.remove('hidden');
+        updateSlideDisplay();
+      } else {
+        btnDash.classList.add('bg-teal', 'text-white', 'shadow');
+        btnDash.classList.remove('text-slate-300');
+        btnSlide.classList.remove('bg-teal', 'text-white', 'shadow');
+        btnSlide.classList.add('text-slate-300');
+
+        slideControls.classList.add('hidden');
+        progressWrap.classList.add('hidden');
+        sections.forEach((sec) => sec.classList.remove('hidden'));
+      }
+    }
+
+    function updateSlideDisplay() {
+      const sections = document.querySelectorAll('.spmi-section');
+      sections.forEach((sec, idx) => {
+        if (idx === currentSlideIdx) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      const currentSlideNumEl = document.getElementById('currentSlideNum');
+      if (currentSlideNumEl) currentSlideNumEl.textContent = currentSlideIdx + 1;
+
+      const btnPrev = document.getElementById('btnPrevSlide');
+      const btnNext = document.getElementById('btnNextSlide');
+      if (btnPrev) btnPrev.disabled = currentSlideIdx === 0;
+      if (btnNext) btnNext.disabled = currentSlideIdx === totalSlides - 1;
+
+      const pct = ((currentSlideIdx + 1) / totalSlides) * 100;
+      const bar = document.getElementById('slideProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+
+      updateActiveNavHighlight(currentSlideIdx);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      const next = currentSlideIdx + delta;
+      if (next >= 0 && next < totalSlides) {
+        currentSlideIdx = next;
+        updateSlideDisplay();
+      }
+    }
+
+    function navigateToSection(idx) {
+      currentSlideIdx = idx;
+
+      if (viewMode === 'slide') {
+        updateSlideDisplay();
+      } else {
+        updateActiveNavHighlight(idx);
+        const target = document.getElementById(`sec-${idx}`);
+        if (target) {
+          const yOffset = -124;
+          const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function updateActiveNavHighlight(activeIdx) {
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        const badge = btn.querySelector('span:first-child');
+        if (idx === activeIdx) {
+          btn.classList.add('bg-teal-soft', 'text-teal', 'font-semibold');
+          btn.classList.remove('text-slate-600');
+          if (badge) {
+            badge.classList.add('bg-teal', 'text-white');
+            badge.classList.remove('bg-slate-200', 'text-slate-700');
+          }
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          btn.classList.remove('bg-teal-soft', 'text-teal', 'font-semibold');
+          btn.classList.add('text-slate-600');
+          if (badge) {
+            badge.classList.remove('bg-teal', 'text-white');
+            badge.classList.add('bg-slate-200', 'text-slate-700');
+          }
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (viewMode !== 'slide') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRaporTable();
+      updateMonevProgress();
+    });
+  </script>
+</body>
+</html>
